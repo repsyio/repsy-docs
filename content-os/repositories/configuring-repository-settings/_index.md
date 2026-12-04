@@ -171,6 +171,13 @@ of your clients and build tools. This applies to every package format: change wh
 The description is free text of up to 500 characters, and the counter under the field shows how many you have used. Click
 **Save** to store it, or **Reset** to throw away an edit. Saving needs no confirmation.
 
+## Retention Policy
+
+Every format except Docker has a **Retention Policy** section, which deletes old package versions on a schedule. It is
+disabled until you enable it, and its rules, preview and run history are described in
+[Retention Policies](../../getting-started/retention-policies/). Docker repositories have the **Container Registry
+Cleanup Policy** instead, which deletes old tags.
+
 ## Untagged Manifests and Orphan Layers
 
 These two sections exist for Docker repositories only. They are the manual clean-up of a repository:
@@ -202,17 +209,17 @@ The last section deletes the repository, after a confirmation. It exists for eve
 
 ## Settings per Package Format
 
-| Package format | Package Override | Version Allowance | PGP Signature Key Stores | Docker cleanup actions |
-| --- | --- | --- | --- | --- |
-| Maven | Yes | Yes: all packages, snapshots or releases | Yes | No |
-| npm | Yes | No | No | No |
-| PyPI | Yes | No | No | No |
-| Docker | Yes | No | No | Yes |
-| Cargo | No, versions are immutable | No | No | No |
-| Go | No, versions are immutable | No | No | No |
-| Helm | Yes | No | No | No |
-| NuGet | Yes | Yes: all packages, pre-release or stable | No | No |
-| Ruby | Yes | No | No | No |
+| Package format | Package Override | Version Allowance | PGP Signature Key Stores | Retention Policy | Docker cleanup actions |
+| --- | --- | --- | --- | --- | --- |
+| Maven | Yes | Yes: all packages, snapshots or releases | Yes | Yes | No |
+| npm | Yes | No | No | Yes | No |
+| PyPI | Yes | No | No | Yes | No |
+| Docker | Yes | No | No | No, see the cleanup policy | Yes |
+| Cargo | No, versions are immutable | No | No | Yes | No |
+| Go | No, versions are immutable | No | No | Yes | No |
+| Helm | Yes | No | No | Yes | No |
+| NuGet | Yes | Yes: all packages, pre-release or stable | No | Yes | No |
+| Ruby | Yes | No | No | Yes | No |
 
 Every format has **Visibility**, **Deploy Tokens**, **Repository Storage**, **Repository Info** and **Delete Repository**.
 **Vulnerability Scanning** appears for the formats that the instance's scanner service supports, and only when there is

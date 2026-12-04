@@ -6,6 +6,8 @@ weight = 1
 
 Command line client for Repsy OS and Repsy Cloud
 
+rp needs Repsy OS 26.11.0 or newer. Before the first panel API request to a Repsy OS host, rp asks it for its version (GET /api/info, no credential) and refuses an older server with exit code 2; the answer is kept in the profile for a day. A snapshot or development build cannot be compared and only gets a warning. Repsy Cloud is not checked.
+
 ```
 rp
 ```
@@ -23,7 +25,7 @@ rp
       --no-color                 Disable colored output
       --no-input                 Never prompt; fail when input is needed
       --output table|json|yaml   Output format: table, json or yaml (default table; json when --jq is given)
-      --owner string             Owner segment of Cloud protocol URLs; --owner= means none
+      --owner string             Owner segment of Cloud URLs (default: your account, or the one account that shares a repository of that name with you); --owner= means none
       --registry-url string      Protocol host URL of the profile, overrides the stored value
       --type os|cloud            Product of the host, overrides detection
       --web-url string           Panel UI URL of the profile (where /cli/auth lives), overrides the stored value
@@ -55,5 +57,6 @@ rp
 * [rp ruby](/cli/reference/rp-ruby/) - Work with ruby repositories
 * [rp scan](/cli/reference/rp-scan/) - Trigger vulnerability scans and read their results
 * [rp token](/cli/reference/rp-token/) - Manage personal access tokens and deploy tokens
+* [rp update](/cli/reference/rp-update/) - Update rp and docker-credential-repsy to the latest release
 * [rp version](/cli/reference/rp-version/) - Print the version, commit, build date and Go version
 * [rp webhook](/cli/reference/rp-webhook/) - Manage the webhooks of a repository (Repsy Cloud)

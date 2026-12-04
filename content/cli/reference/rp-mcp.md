@@ -31,9 +31,10 @@ again while it runs and tells the client when the list changes. --read-only
 hides every tool that changes the registry, whatever the credential may do.
 
 The ones that can be changed back (create_repo, trigger_scan, update_repo,
-update_repo_settings, update_proxy_settings, set_docker_cleanup_policy) are
-plain write tools. Every other one deletes, revokes, rotates, grants access,
-opens a repository, redirects data or creates a secret: it is annotated
+update_repo_settings, update_proxy_settings, set_docker_cleanup_policy,
+set_retention_policy) are plain write tools. Every other one deletes, revokes,
+rotates, grants access, opens a repository, redirects data, creates a secret or
+starts a run that deletes (set_retention_status, run_retention): it is annotated
 destructive, so clients always ask before calling it, and it repeats its
 target in a confirm argument. The tools for collaborators, webhooks and proxy
 upstreams work on Repsy Cloud only.
@@ -72,7 +73,7 @@ rp mcp [flags]
       --no-color                 Disable colored output
       --no-input                 Never prompt; fail when input is needed
       --output table|json|yaml   Output format: table, json or yaml (default table; json when --jq is given)
-      --owner string             Owner segment of Cloud protocol URLs; --owner= means none
+      --owner string             Owner segment of Cloud URLs (default: your account, or the one account that shares a repository of that name with you); --owner= means none
       --registry-url string      Protocol host URL of the profile, overrides the stored value
       --type os|cloud            Product of the host, overrides detection
       --web-url string           Panel UI URL of the profile (where /cli/auth lives), overrides the stored value

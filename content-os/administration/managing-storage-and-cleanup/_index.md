@@ -122,7 +122,9 @@ By default Repsy logs at `WARN` level, so you do not see the job report. To see 
 
 ## Other cleanup jobs
 
-Repsy never deletes a package or a version by itself. The only things it removes on its own are the following.
+Repsy deletes package versions on its own only through a [retention policy](../../getting-started/retention-policies/)
+or a Docker cleanup policy, and only after a user who manages the repository enabled it. Apart from those, the only
+things it removes on its own are the following.
 
 | Job | What it removes | Variables |
 | --- | --- | --- |

@@ -6,11 +6,12 @@ weight = 17
 
 Store a setting
 
-Store a setting in config.yml (current_host) or in the profile of the selected host
-in hosts.yml. An empty value clears product and the URLs; for owner an empty value
-means "no owner segment".
+Store a setting in config.yml (current_host, update_notice) or in the profile of the
+selected host in hosts.yml. An empty value clears product and the URLs; for owner an
+empty value means "no owner segment". update_notice is true or false: false turns the
+daily "a new version of rp is available" notice off, like REPSY_NO_UPDATE_NOTICE=1.
 
-Keys: current_host, product, api_url, registry_url, web_url, owner
+Keys: current_host, update_notice, product, api_url, registry_url, web_url, owner
 
 ```
 rp config set <key> <value>
@@ -29,7 +30,7 @@ rp config set <key> <value>
       --no-color                 Disable colored output
       --no-input                 Never prompt; fail when input is needed
       --output table|json|yaml   Output format: table, json or yaml (default table; json when --jq is given)
-      --owner string             Owner segment of Cloud protocol URLs; --owner= means none
+      --owner string             Owner segment of Cloud URLs (default: your account, or the one account that shares a repository of that name with you); --owner= means none
       --registry-url string      Protocol host URL of the profile, overrides the stored value
       --type os|cloud            Product of the host, overrides detection
       --web-url string           Panel UI URL of the profile (where /cli/auth lives), overrides the stored value

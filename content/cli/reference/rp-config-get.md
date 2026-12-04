@@ -10,7 +10,7 @@ Print the effective value of a setting: what rp would use now, after flags,
 environment variables, the stored profile and the defaults derived from the host.
 Profile settings belong to the selected host (--hostname, REPSY_HOST or current_host).
 
-Keys: current_host, product, api_url, registry_url, web_url, owner
+Keys: current_host, update_notice, product, api_url, registry_url, web_url, owner
 
 ```
 rp config get <key>
@@ -29,7 +29,7 @@ rp config get <key>
       --no-color                 Disable colored output
       --no-input                 Never prompt; fail when input is needed
       --output table|json|yaml   Output format: table, json or yaml (default table; json when --jq is given)
-      --owner string             Owner segment of Cloud protocol URLs; --owner= means none
+      --owner string             Owner segment of Cloud URLs (default: your account, or the one account that shares a repository of that name with you); --owner= means none
       --registry-url string      Protocol host URL of the profile, overrides the stored value
       --type os|cloud            Product of the host, overrides detection
       --web-url string           Panel UI URL of the profile (where /cli/auth lives), overrides the stored value

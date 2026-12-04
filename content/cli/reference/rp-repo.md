@@ -23,7 +23,7 @@ rp repo
       --no-color                 Disable colored output
       --no-input                 Never prompt; fail when input is needed
       --output table|json|yaml   Output format: table, json or yaml (default table; json when --jq is given)
-      --owner string             Owner segment of Cloud protocol URLs; --owner= means none
+      --owner string             Owner segment of Cloud URLs (default: your account, or the one account that shares a repository of that name with you); --owner= means none
       --registry-url string      Protocol host URL of the profile, overrides the stored value
       --type os|cloud            Product of the host, overrides detection
       --web-url string           Panel UI URL of the profile (where /cli/auth lives), overrides the stored value
@@ -37,6 +37,7 @@ rp repo
 * [rp repo delete](/cli/reference/rp-repo-delete/) - Delete a repository
 * [rp repo get](/cli/reference/rp-repo-get/) - Show one repository and its settings
 * [rp repo list](/cli/reference/rp-repo-list/) - List the repositories you can see
+* [rp repo retention](/cli/reference/rp-repo-retention/) - Delete old package versions of a repository on a schedule
 * [rp repo settings](/cli/reference/rp-repo-settings/) - Change the settings of a repository
 * [rp repo update](/cli/reference/rp-repo-update/) - Rename a repository or change its description
 * [rp repo users](/cli/reference/rp-repo-users/) - List and change who may use a repository (Repsy Cloud)

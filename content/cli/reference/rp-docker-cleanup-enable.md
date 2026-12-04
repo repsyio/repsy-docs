@@ -7,7 +7,9 @@ weight = 20
 Turn the cleanup policy of a Docker repository on or off
 
 Turn the cleanup policy on (--enabled=true) or off (--enabled=false). Turning it on
-deletes tags on its schedule from then on, so it asks for confirmation.
+deletes tags on its schedule from then on, so it asks for confirmation. Turning it on
+needs a paid plan of the repository's owner on Repsy Cloud; on the Free plan the
+server refuses it (code planUpgradeRequired).
 
 rp asks for confirmation on a terminal. In a script pass --yes; with --no-input
 or without a terminal, and no --yes, the command exits 2 and changes nothing.
@@ -35,7 +37,7 @@ rp docker cleanup enable <repo> [flags]
       --no-color                 Disable colored output
       --no-input                 Never prompt; fail when input is needed
       --output table|json|yaml   Output format: table, json or yaml (default table; json when --jq is given)
-      --owner string             Owner segment of Cloud protocol URLs; --owner= means none
+      --owner string             Owner segment of Cloud URLs (default: your account, or the one account that shares a repository of that name with you); --owner= means none
       --registry-url string      Protocol host URL of the profile, overrides the stored value
       --type os|cloud            Product of the host, overrides detection
       --web-url string           Panel UI URL of the profile (where /cli/auth lives), overrides the stored value

@@ -13,6 +13,9 @@ biweekly, monthly, quarterly).
 
 This does not turn the policy on or off; rp docker cleanup enable does.
 
+On Repsy Cloud this needs a paid plan of the repository's owner; on the Free
+plan the server refuses it (code planUpgradeRequired).
+
 ```
 rp docker cleanup policy <repo> [flags]
 ```
@@ -40,7 +43,7 @@ rp docker cleanup policy <repo> [flags]
       --no-color                 Disable colored output
       --no-input                 Never prompt; fail when input is needed
       --output table|json|yaml   Output format: table, json or yaml (default table; json when --jq is given)
-      --owner string             Owner segment of Cloud protocol URLs; --owner= means none
+      --owner string             Owner segment of Cloud URLs (default: your account, or the one account that shares a repository of that name with you); --owner= means none
       --registry-url string      Protocol host URL of the profile, overrides the stored value
       --type os|cloud            Product of the host, overrides detection
       --web-url string           Panel UI URL of the profile (where /cli/auth lives), overrides the stored value

@@ -139,3 +139,8 @@ You can now build your project! Run:
 
 {{< product "cloud" >}}You can find an example implementation in [GitHub](https://github.com/repsyio/example-gradle-usage).{{< /product >}}
 {{< /steps >}}
+
+### Publishing an SBOM
+
+A CycloneDX or SPDX JSON file published with the version, with the classifier `cyclonedx`, is kept as the version's
+Software Bill of Materials. See [Publishing Your Own SBOM](../../getting-started/software-bill-of-materials/#maven) for a Gradle example.

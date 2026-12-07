@@ -9,7 +9,8 @@ description = "Read the vulnerability badges, findings and scan history of your 
 When vulnerability scanning is set up, Repsy Open Source scans the versions you push and shows what the scans found in the
 web UI. This page explains where to find the results, how to read them, who can see and start scans, and what a failed scan
 means. To set scanning up, see [Setting Up Vulnerability Scanning](../../administration/setting-up-vulnerability-scanning/).
-Scanning covers Maven, npm, PyPI and Docker repositories. The other formats show no results.
+Scanning covers Maven, npm, PyPI and Docker repositories. The other formats show no results. Every scan also makes a
+Software Bill of Materials of the version, see [Software Bill of Materials](../../getting-started/software-bill-of-materials/).
 
 ## Who Can See What
 

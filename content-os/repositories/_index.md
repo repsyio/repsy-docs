@@ -18,4 +18,5 @@ To create a repository, see [Creating Your First Repository](../getting-started/
   deleting a package, a version, an image or a tag removes.
 - [Reviewing Scan Results](reviewing-scan-results/) explains the vulnerability badges, findings and scan history of the
   packages, and how to start a scan by hand. Scanning has to be
-  [set up](../administration/setting-up-vulnerability-scanning/) first.
+  [set up](../administration/setting-up-vulnerability-scanning/) first. The SBOM that every scan makes is described in
+  [Software Bill of Materials](../getting-started/software-bill-of-materials/).

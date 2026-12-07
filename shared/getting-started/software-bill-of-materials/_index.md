@@ -261,6 +261,24 @@ every personal access token with `repo:read`, over every repository.
 
 Only the first 10000 components of each SBOM can be found. A version whose SBOMs both list the component shows once per SBOM.
 
+## Turning SBOMs Off
+
+Each repository has a **Software Bill of Materials** switch in its settings, right below **Vulnerability Scanning**. It is on
+for every repository, new or existing. When you turn it off, the repository keeps no SBOM at all:
+
+- **No published SBOM is kept.** A push still succeeds, but an SBOM shipped with it is not recognised or stored.
+- **No generated SBOM is kept.** Scans still run when vulnerability scanning is on and still report their findings, but
+  the SBOM they make is dropped.
+- **SBOMs kept before stay.** Turning the switch off does not delete them; they go with their version as below. Turn it
+  back on and the next push or scan keeps SBOMs again.
+
+The switch is shown for the repository types that are scanned and for Maven, PyPI and Docker. In the panel API it is
+the `sbomEnabled` field of the repository settings; a `PUT` that leaves the other fields out keeps them:
+
+```shell
+rp api -X PUT /api/repos/{owner}/{repo}/settings --repo my-repo -F sbomEnabled=false
+```
+
 ## When an SBOM Is Removed
 
 An SBOM goes with its version: deleting the version, or the tag of a Docker image, deletes its SBOMs. When a

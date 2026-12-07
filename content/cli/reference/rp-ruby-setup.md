@@ -39,31 +39,31 @@ rp ruby setup [flags]
 ## Options
 
 ```
-      --dry-run        Show the diff and write nothing
-      --embed-token    Write the plain token into the file instead of an environment variable reference (unsafe: the file then holds a secret)
-      --print          Print the complete new file content (secrets redacted) and write nothing
-      --repo string    Repository to configure the client for
-      --scope string   Where to write: user (your home directory) or project (the working directory) (default "user")
+      --dry-run[=true|false]       Show the diff and write nothing
+      --embed-token[=true|false]   Write the plain token into the file instead of an environment variable reference (unsafe: the file then holds a secret)
+      --print[=true|false]         Print the complete new file content (secrets redacted) and write nothing
+      --repo string                Repository to configure the client for
+      --scope string               Where to write: user (your home directory) or project (the working directory) (default "user")
 ```
 
 ## Options inherited from parent commands
 
 ```
-      --api-url string           Panel API URL of the profile, overrides the stored value
-      --ca-file string           PEM file with extra trusted CA certificates
-      --debug                    Print debug output with secrets redacted
-      --hostname string          Repsy host to use instead of the current profile
-      --insecure                 Do not verify TLS certificates (unsafe; plain http is chosen with the URL, not with this flag)
-      --insecure-storage         Keep credentials in a plain 0600 file instead of the OS keyring (unsafe; a warning is printed once per command)
-      --jq string                Filter JSON output with a jq expression (implies --output json)
-      --no-color                 Disable colored output
-      --no-input                 Never prompt; fail when input is needed
-      --output table|json|yaml   Output format: table, json or yaml (default table; json when --jq is given)
-      --owner string             Owner segment of Cloud URLs (default: your account, or the one account that shares a repository of that name with you); --owner= means none
-      --registry-url string      Protocol host URL of the profile, overrides the stored value
-      --type os|cloud            Product of the host, overrides detection
-      --web-url string           Panel UI URL of the profile (where /cli/auth lives), overrides the stored value
-      --yes                      Answer yes to confirmation prompts
+      --api-url string                  Panel API URL of the profile, overrides the stored value
+      --ca-file string                  PEM file with extra trusted CA certificates
+      --debug[=true|false]              Print debug output with secrets redacted
+      --hostname string                 Repsy host to use instead of the current profile
+      --insecure[=true|false]           Do not verify TLS certificates (unsafe; plain http is chosen with the URL, not with this flag)
+      --insecure-storage[=true|false]   Keep credentials in a plain 0600 file instead of the OS keyring (unsafe; a warning is printed once per command)
+      --jq string                       Filter JSON output with a jq expression (implies --output json)
+      --no-color[=true|false]           Disable colored output
+      --no-input[=true|false]           Never prompt; fail when input is needed
+      --output table|json|yaml          Output format: table, json or yaml (default table; json when --jq is given)
+      --owner string                    Owner segment of Cloud URLs (default: your account, or the one account that shares a repository of that name with you); --owner= means none
+      --registry-url string             Protocol host URL of the profile, overrides the stored value
+      --type os|cloud                   Product of the host, overrides detection
+      --web-url string                  Panel UI URL of the profile (where /cli/auth lives), overrides the stored value
+      --yes[=true|false]                Answer yes to confirmation prompts
 ```
 
 ## See also

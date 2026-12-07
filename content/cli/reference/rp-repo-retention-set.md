@@ -25,32 +25,32 @@ rp repo retention set <repo> [flags]
 ## Options
 
 ```
-      --cadence string              How often the policy runs: daily, weekly, biweekly, monthly or quarterly
-      --keep-days int32             Delete only versions older than N days (0 to 3650; 0 deletes by count alone)
-      --keep-last int32             Always keep the newest N versions of each package (1 to 1000)
-      --keep-version-regex string   Never delete the versions whose whole name matches this regular expression (empty keeps none)
-      --package-regex string        Apply to the packages whose whole name matches this regular expression
-      --prerelease-only             Delete only prereleases and Maven SNAPSHOT builds
+      --cadence string                 How often the policy runs: daily, weekly, biweekly, monthly or quarterly
+      --keep-days int32                Delete only versions older than N days (0 to 3650; 0 deletes by count alone)
+      --keep-last int32                Always keep the newest N versions of each package (1 to 1000)
+      --keep-version-regex string      Never delete the versions whose whole name matches this regular expression (empty keeps none)
+      --package-regex string           Apply to the packages whose whole name matches this regular expression
+      --prerelease-only[=true|false]   Delete only prereleases and Maven SNAPSHOT builds
 ```
 
 ## Options inherited from parent commands
 
 ```
-      --api-url string           Panel API URL of the profile, overrides the stored value
-      --ca-file string           PEM file with extra trusted CA certificates
-      --debug                    Print debug output with secrets redacted
-      --hostname string          Repsy host to use instead of the current profile
-      --insecure                 Do not verify TLS certificates (unsafe; plain http is chosen with the URL, not with this flag)
-      --insecure-storage         Keep credentials in a plain 0600 file instead of the OS keyring (unsafe; a warning is printed once per command)
-      --jq string                Filter JSON output with a jq expression (implies --output json)
-      --no-color                 Disable colored output
-      --no-input                 Never prompt; fail when input is needed
-      --output table|json|yaml   Output format: table, json or yaml (default table; json when --jq is given)
-      --owner string             Owner segment of Cloud URLs (default: your account, or the one account that shares a repository of that name with you); --owner= means none
-      --registry-url string      Protocol host URL of the profile, overrides the stored value
-      --type os|cloud            Product of the host, overrides detection
-      --web-url string           Panel UI URL of the profile (where /cli/auth lives), overrides the stored value
-      --yes                      Answer yes to confirmation prompts
+      --api-url string                  Panel API URL of the profile, overrides the stored value
+      --ca-file string                  PEM file with extra trusted CA certificates
+      --debug[=true|false]              Print debug output with secrets redacted
+      --hostname string                 Repsy host to use instead of the current profile
+      --insecure[=true|false]           Do not verify TLS certificates (unsafe; plain http is chosen with the URL, not with this flag)
+      --insecure-storage[=true|false]   Keep credentials in a plain 0600 file instead of the OS keyring (unsafe; a warning is printed once per command)
+      --jq string                       Filter JSON output with a jq expression (implies --output json)
+      --no-color[=true|false]           Disable colored output
+      --no-input[=true|false]           Never prompt; fail when input is needed
+      --output table|json|yaml          Output format: table, json or yaml (default table; json when --jq is given)
+      --owner string                    Owner segment of Cloud URLs (default: your account, or the one account that shares a repository of that name with you); --owner= means none
+      --registry-url string             Protocol host URL of the profile, overrides the stored value
+      --type os|cloud                   Product of the host, overrides detection
+      --web-url string                  Panel UI URL of the profile (where /cli/auth lives), overrides the stored value
+      --yes[=true|false]                Answer yes to confirmation prompts
 ```
 
 ## See also

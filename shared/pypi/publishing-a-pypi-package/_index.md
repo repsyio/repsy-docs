@@ -111,3 +111,8 @@ Note that the `-r` argument is the name of the registry from the configuration f
 
 That's all! {{< product "cloud" >}}You can now check out your new package on the Repsy panel.{{< /product >}}{{< product "os" >}}You can now check out your new package in the web UI of your instance. For a complete walk-through with `pyproject.toml`, `python -m build` and the rules Repsy applies to an upload, see [Publishing a Python Package with twine](../publishing-a-python-package-with-twine/).{{< /product >}}
 {{< /steps >}}
+
+### Publishing an SBOM
+
+The SBOMs a wheel carries in `.dist-info/sboms/` ([PEP 770](https://peps.python.org/pep-0770/)) are kept as the version's
+Software Bill of Materials. See [Publishing Your Own SBOM](../../getting-started/software-bill-of-materials/#pypi).

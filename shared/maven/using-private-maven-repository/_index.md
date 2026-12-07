@@ -164,3 +164,9 @@ If Maven has not been installed before, you can run `./mvnw compile` for Linux/M
 ### Further Reading
 
 Please refer to the official [documentation of Apache Maven Deploy Plug-in](https://maven.apache.org/plugins/maven-deploy-plugin/index.html) for further information.
+
+### Publishing an SBOM
+
+A CycloneDX or SPDX JSON file deployed with the version, such as the `<artifact-id>-<version>-cyclonedx.json` of the
+CycloneDX Maven plugin, is kept as the version's Software Bill of Materials. See
+[Publishing Your Own SBOM](../../getting-started/software-bill-of-materials/#maven).

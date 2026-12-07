@@ -253,6 +253,7 @@ These variables belong to the scanner service, not to Repsy. They come from the 
 | `SCANNER_WORKER_COUNT` | `1` | How many scans run at the same time. |
 | `SCANNER_JOB_RETENTION_MINUTES` | `60` | How long the state and result of a finished scan can be queried. |
 | `SCANNER_JOB_RETENTION_CHECK_INTERVAL_MS` | `600000` | How often expired scan jobs are removed, in milliseconds. |
+| `SCANNER_SBOM_MAX_BYTES` | `52428800` | The largest SBOM, in bytes, that a scan hands back with its findings. A larger one is dropped and the scan completes without it, see [Software Bill of Materials](../../getting-started/software-bill-of-materials/). |
 | `SHUTDOWN_TIMEOUT_SECONDS` | `300` | How long the scanner waits for running scans when it shuts down. |
 | `TRIVY_DB_REPOSITORY` | `ghcr.io/aquasecurity/trivy-db:2,mirror.gcr.io/aquasec/trivy-db:2` | The OCI repositories that Trivy downloads its vulnerability database from, as a comma-separated list that is tried in order. Set it to a mirror on a network without access to `ghcr.io`, see [Running Without Internet Access](../../administration/setting-up-vulnerability-scanning/#running-without-internet-access). |
 | `TRIVY_JAVA_DB_REPOSITORY` | `ghcr.io/aquasecurity/trivy-java-db:1,mirror.gcr.io/aquasec/trivy-java-db:1` | The same for the Java database. |

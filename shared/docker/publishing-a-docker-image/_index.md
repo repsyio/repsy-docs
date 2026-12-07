@@ -29,3 +29,8 @@ Docker talks to the registry over HTTPS, except for `localhost`, where plain HTT
 
 [Pushing and Pulling Images with Docker](../pushing-and-pulling-images-with-docker/) explains this, the naming of images, and what Repsy does with the layers and the manifest you push.
 {{< /product >}}
+
+### Publishing an SBOM
+
+To ship a Software Bill of Materials with the image, build it with `docker buildx build --sbom=true --push`, or attach one with
+`cosign`. See [Publishing Your Own SBOM](../../getting-started/software-bill-of-materials/#docker).

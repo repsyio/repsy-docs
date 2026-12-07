@@ -15,21 +15,21 @@ rp
 ## Options
 
 ```
-      --api-url string           Panel API URL of the profile, overrides the stored value
-      --ca-file string           PEM file with extra trusted CA certificates
-      --debug                    Print debug output with secrets redacted
-      --hostname string          Repsy host to use instead of the current profile
-      --insecure                 Do not verify TLS certificates (unsafe; plain http is chosen with the URL, not with this flag)
-      --insecure-storage         Keep credentials in a plain 0600 file instead of the OS keyring (unsafe; a warning is printed once per command)
-      --jq string                Filter JSON output with a jq expression (implies --output json)
-      --no-color                 Disable colored output
-      --no-input                 Never prompt; fail when input is needed
-      --output table|json|yaml   Output format: table, json or yaml (default table; json when --jq is given)
-      --owner string             Owner segment of Cloud URLs (default: your account, or the one account that shares a repository of that name with you); --owner= means none
-      --registry-url string      Protocol host URL of the profile, overrides the stored value
-      --type os|cloud            Product of the host, overrides detection
-      --web-url string           Panel UI URL of the profile (where /cli/auth lives), overrides the stored value
-      --yes                      Answer yes to confirmation prompts
+      --api-url string                  Panel API URL of the profile, overrides the stored value
+      --ca-file string                  PEM file with extra trusted CA certificates
+      --debug[=true|false]              Print debug output with secrets redacted
+      --hostname string                 Repsy host to use instead of the current profile
+      --insecure[=true|false]           Do not verify TLS certificates (unsafe; plain http is chosen with the URL, not with this flag)
+      --insecure-storage[=true|false]   Keep credentials in a plain 0600 file instead of the OS keyring (unsafe; a warning is printed once per command)
+      --jq string                       Filter JSON output with a jq expression (implies --output json)
+      --no-color[=true|false]           Disable colored output
+      --no-input[=true|false]           Never prompt; fail when input is needed
+      --output table|json|yaml          Output format: table, json or yaml (default table; json when --jq is given)
+      --owner string                    Owner segment of Cloud URLs (default: your account, or the one account that shares a repository of that name with you); --owner= means none
+      --registry-url string             Protocol host URL of the profile, overrides the stored value
+      --type os|cloud                   Product of the host, overrides detection
+      --web-url string                  Panel UI URL of the profile (where /cli/auth lives), overrides the stored value
+      --yes[=true|false]                Answer yes to confirmation prompts
 ```
 
 ## See also
@@ -55,6 +55,7 @@ rp
 * [rp pypi](/cli/reference/rp-pypi/) - Work with pypi repositories
 * [rp repo](/cli/reference/rp-repo/) - List, show, create, change and delete repositories
 * [rp ruby](/cli/reference/rp-ruby/) - Work with ruby repositories
+* [rp sbom](/cli/reference/rp-sbom/) - Read the SBOMs of package versions and search their components
 * [rp scan](/cli/reference/rp-scan/) - Trigger vulnerability scans and read their results
 * [rp token](/cli/reference/rp-token/) - Manage personal access tokens and deploy tokens
 * [rp update](/cli/reference/rp-update/) - Update rp and docker-credential-repsy to the latest release

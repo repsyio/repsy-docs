@@ -247,6 +247,10 @@ rp sbom search log4j-core --component-version 2.14.1
 ```
 
 The panel API route is `GET https://api.repsy.io/api/security/components?q=<name-or-purl>&componentVersion=<version>`.
+
+AI agents get the same through `rp mcp` and the remote MCP server: `get_sbom` returns the SBOMs of a version and a short
+summary of one (its first components and how often each licence occurs), never the document, and `search_components` runs
+the component search. See [MCP Tools](../../cli/mcp/tools/#get_sbom).
 {{< /product >}}
 
 {{< product "os" >}}

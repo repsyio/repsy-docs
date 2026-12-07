@@ -44,3 +44,19 @@ Source. A client that stored, parsed or compared the numeric id must treat the i
 | PyPI versions | `GET /api/pypi/packages/<username>/<repo-name>/<package-name>/versions/<version>` | `id`. The `uuid` field is deprecated and holds the same value; it is removed in v26.11.7. |
 | Cargo crates | `GET /api/cargo/crates/<username>/<repo-name>/<crate-name>` | `id` |
 | Cargo crate versions | `GET /api/cargo/crates/<username>/<repo-name>/<crate-name>/versions/<version>` | `crateId` |
+
+### Webhook Signing Keys Are Shown Only When You Create or Rotate a Webhook
+
+The signing key of a webhook (the HMAC key behind the `X-Repsy-Signature` header) is now stored encrypted. Listing or
+reading a webhook no longer returns it: `secretKey` is removed from those responses. It is returned once, in the response
+of create and of the new rotate action, and both responses are sent with `Cache-Control: no-store`.
+
+| Route | Change |
+| --- | --- |
+| `GET /api/repos/<username>/<repo-name>/webhooks` and `GET /api/repos/<username>/<repo-name>/webhooks/<webhook-id>` | `secretKey` is no longer returned. |
+| `POST /api/repos/<username>/<repo-name>/webhooks` | Returns `201` with the webhook and its `secretKey`. This is the only time the key is shown. |
+| `POST /api/repos/<username>/<repo-name>/webhooks/<webhook-id>/actions/rotate` | New. Creates a new signing key that replaces the old one and returns it once. |
+
+A client that read the key from the list must store it when it creates the webhook. If you did not store it, rotate the
+webhook to get a new one and update the receiver. Deliveries to existing receivers are signed as before until you rotate.
+The panel shows the key once after create or rotate, and `rp webhook rotate` does the same from the command line.

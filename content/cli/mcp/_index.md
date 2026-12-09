@@ -38,6 +38,7 @@ You never run `rp mcp` by hand: the client starts it and talks to it over standa
 | "Are there critical findings in `app` 2.1.0?" | `get_scan_overview`, `list_scans`, `list_scan_findings` |
 | "Which licences does `app` 2.1.0 ship?" | `get_sbom` |
 | "Which of my packages contain `log4j-core` 2.14.1?" | `search_components` |
+| "Who deleted versions in `libs` this week?" | `list_audit_events` (needs `repo:manage`) |
 | "Which deploy tokens does `libs` have?" | `list_deploy_tokens` |
 | "How much disk and traffic do I use?" | `get_usage` (signed-in session only) |
 | "How do I point pip at `pypi-internal`?" | `get_client_setup` |

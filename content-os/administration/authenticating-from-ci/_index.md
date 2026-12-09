@@ -131,7 +131,8 @@ ready-made snippet for every repository.
 ## The failed-login limit
 
 BCrypt makes a failed login expensive, so a flood of wrong credentials could keep the CPU busy. Repsy therefore limits
-the failed password checks of each client. A client may make `AUTH_THROTTLE_MAX_FAILURES` failed checks (20) in a window
+the failed password checks of each client. The refused attempts also show in the
+[audit log](../../getting-started/audit-log/#failed-sign-ins), counted per repository, client address and 10 minutes. A client may make `AUTH_THROTTLE_MAX_FAILURES` failed checks (20) in a window
 of `AUTH_THROTTLE_WINDOW_SECONDS` seconds (60). After that, the client's next password check is answered with
 `429 Too Many Requests` until the window ends, without a BCrypt check:
 

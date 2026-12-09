@@ -95,6 +95,7 @@ To give an application more or less, connect it again from the client (in claude
 | "Are there critical findings in `app` 2.1.0?" | `get_scan_overview`, `list_scans`, `list_scan_findings` | Read |
 | "Which licences does `app` 2.1.0 ship?" | `get_sbom` | Read |
 | "Which of my packages contain `log4j-core` 2.14.1?" | `search_components` | Read |
+| "Who deleted versions in `libs` this week?" | `list_audit_events` | Manage |
 | "Scan `app` 2.1.0 again." | `trigger_scan` | Publish |
 | "Create a private npm repository called `ui`." | `create_repo` | Manage |
 | "Turn on the security scans of `web`." | `update_repo_settings` | Manage |

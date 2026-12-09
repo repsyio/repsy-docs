@@ -73,7 +73,8 @@ Also:
 ## Working with users
 
 Sign in as an administrator and open **Users** in the sidebar. The list shows each user's name, role, creation date and
-last sign-in, and you can search by username.
+last sign-in, and you can search by username. Every change below, and every sign-in, is recorded in the
+[audit log](../../getting-started/audit-log/).
 
 {{< figure src="os/administration/managing-users/users-list.png" alt="The user management page listing the users of the instance." caption="The **Users** page with the role, the creation date and the last login of each user. Every row has **Reset password** and a ⋮ menu." >}}
 

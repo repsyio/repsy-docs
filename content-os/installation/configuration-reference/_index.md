@@ -266,6 +266,20 @@ These variables belong to the scanner service, not to Repsy. They come from the 
 The scanner's own README describes the scanner's interface in full, including the lookup of `npm audit` (`POST /advisories`)
 and `GET /status`, which reports the version of Trivy and the dates of its databases.
 
+## Audit Log
+
+The [audit log](../../getting-started/audit-log/) is always on. These settings set how long its events are kept and how
+the purge deletes them; that page also has a sizing note.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `AUDIT_RETENTION` | `P365D` | How long an event is kept. `P0D` keeps every event for ever. |
+| `AUDIT_MAX_FAILURES_PER_MINUTE` | `30` | How many failed or refused attempts (a wrong password, a refused token) one source IP may add to the log in a minute. The rest are only written to the server log. |
+| `AUDIT_PURGE_INTERVAL` | `PT1H` | How often the purge deletes the expired events. |
+| `AUDIT_PURGE_INITIAL_DELAY` | `PT5M` | How long after the start the first purge runs. |
+| `AUDIT_PURGE_BATCH_SIZE` | `1000` | Events deleted per transaction. |
+| `AUDIT_PURGE_MAX_BATCHES_PER_RUN` | `50` | The most batches one purge run deletes; the rest waits for the next run. |
+
 ## Logging
 
 | Variable | Default | Description |

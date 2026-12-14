@@ -9,6 +9,27 @@ description = "Changes to the Repsy panel API that a script or tool calling it n
 Changes to the panel API (the `/api/...` routes that the web UI calls) that can affect a script or tool that calls it.
 The newest release comes first.
 
+## Next Release
+
+### Organizations
+
+[Organizations](../../getting-started/organizations/) are new. Their routes are all new; nothing that existed before
+changes, except that `POST /api/repos` takes an optional `owner`.
+
+| Area | Route | Change |
+| --- | --- | --- |
+| Organizations | `GET`, `POST /api/orgs`; `GET`, `PATCH`, `DELETE /api/orgs/<organization>` | List your organizations (with your `role`), create one (`name`, `billingEmail`, optional `displayName`), read, change or delete one. |
+| Members and invitations | `/api/orgs/<organization>/members[/<username>]`, `/api/orgs/<organization>/invitations[/<invitation-id>]` | Members with their role, state and MFA; invitations by username or e-mail. |
+| Your invitations | `GET /api/profile/org-invitations`, `POST .../<invitation-id>/actions/accept` and `.../actions/decline` | The invitations you received. |
+| Settings | `GET`, `PUT /api/orgs/<organization>/settings` | `basePermission` (`NONE`, `READ`, `WRITE`) and `requireMfa`. |
+| Teams | `/api/orgs/<organization>/teams[/<team-slug>]`, `.../members[/<username>]`, `.../repos[/<repo-name>]` | Teams, their members and their grants (`READ`, `WRITE`, `MANAGE`) on the organization's repositories. |
+| Usage and billing | `/api/orgs/<organization>/usage[/daily]`, `/api/orgs/<organization>/billing/...` | The organization's own usage, plan, cards and invoices. Owners only. |
+| Repositories | `POST /api/repos` | New optional `owner`: the organization to create the repository in. Absent, it is yours as before. |
+| Repositories | `POST /api/repos/<username>/<repo-name>/actions/transfer` | Moves your repository into an organization you own (`newOwner`). The old address answers `404 repoNotFound` afterwards. |
+
+A member without MFA of an organization that requires it gets `403 orgMfaRequired` on the organization's routes. A
+person who is not a member gets `404 orgNotFound`.
+
 ## v26.11.7
 
 ### Ids Name the Row, and the Deprecated `uuid` Fields Are Gone

@@ -30,6 +30,15 @@ changes, except that `POST /api/repos` takes an optional `owner`.
 A member without MFA of an organization that requires it gets `403 orgMfaRequired` on the organization's routes. A
 person who is not a member gets `404 orgNotFound`.
 
+### Webhook signing keys are no longer returned by list and get
+
+| Area | Route | Change |
+| --- | --- | --- |
+| Webhooks | `GET /api/repos/<username>/<repo-name>/webhooks` and `GET .../webhooks/<webhook-id>` | `secretKey` is no longer in the answer. |
+
+The signing key is returned only when a webhook is created (`POST .../webhooks`) or its key is rotated
+(`POST .../webhooks/<webhook-id>/actions/rotate`). Store it then; if it is lost, rotate it.
+
 ## v26.11.7
 
 ### Ids Name the Row, and the Deprecated `uuid` Fields Are Gone

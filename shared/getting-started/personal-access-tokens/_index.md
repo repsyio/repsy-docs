@@ -92,6 +92,10 @@ new secret and a new id.
 
 Changing your password does not revoke your tokens. If a token may have leaked, revoke or rotate it.
 
+Creating, rotating and revoking a token is recorded in the [audit log](../audit-log/). A change made with a token is
+recorded with the actor type `ACCESS_TOKEN` and the token's name as its credential, so you can tell it from a change
+you made in the web UI.
+
 ### Using a Token in a Package Client
 
 Send the token as the **password**. Repsy checks only the token: the username is not checked, so use your username or

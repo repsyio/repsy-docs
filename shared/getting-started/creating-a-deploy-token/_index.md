@@ -134,6 +134,11 @@ Both actions are in the **Actions** column of the **Deploy Tokens** table and ne
 Rotate a token when it may have leaked or when someone who knew it no longer needs access. Delete it when nothing should
 use it any more.
 
+Creating, rotating and revoking a token is recorded in the [audit log](../audit-log/), and so is everything a client
+publishes or deletes with it, with the actor type `DEPLOY_TOKEN`. The actor is named by the token's
+{{< product "cloud" >}}generated username{{< /product >}}{{< product "os" >}}name{{< /product >}}, so filter the log by
+that **actor** to see what one token did.
+
 ### When a Token Expires
 
 After its expiry date, Repsy rejects the token with a `401` response and the message "Deploy token expired." The

@@ -29,6 +29,8 @@ is configured with environment variables.
 - [Recovering a Lost Password](recovering-a-lost-password/) lists the three ways back in.
 - [Authenticating from CI](authenticating-from-ci/) explains deploy tokens, the failed-login limit and the Basic
   authentication cache.
+- [Audit Log](../getting-started/audit-log/) shows who changed what, when and from where, and how to export it and how
+  long it is kept.
 
 ## Keep the data safe
 

@@ -35,6 +35,7 @@ rp
 ## See also
 
 * [rp api](/cli/reference/rp-api/) - Make an authenticated request to the panel API of the profile
+* [rp audit](/cli/reference/rp-audit/) - Read and export the audit log
 * [rp auth](/cli/reference/rp-auth/) - Sign in to Repsy and manage the stored credential
 * [rp cache](/cli/reference/rp-cache/) - Manage the cache of a proxy repository (Repsy Cloud)
 * [rp cargo](/cli/reference/rp-cargo/) - Work with cargo repositories

@@ -12,8 +12,8 @@ web UI.
 
 ## Roles and access
 
-Repsy has no per-repository access lists and no repository owners. What a caller may do depends only on whether they are
-signed in and on their role:
+Repsy has no per-repository access lists and no repository owners. What a caller may do depends on whether they are
+signed in, on their role and on the [teams](../managing-teams/) they belong to:
 
 | Caller | Public repository | Private repository |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ signed in and on their role:
 | `ADMIN` | Read, write and manage | Read, write and manage |
 
 "Private" therefore means "login required", not "restricted to certain users". **Every user account on the instance can
-read and write every repository, including the private ones.** Only management needs the `ADMIN` role:
+read and write every repository, including the private ones.** Management needs the `ADMIN` role:
 
 - creating, renaming and deleting repositories, and changing their settings,
 - deleting packages and versions,
@@ -32,6 +32,10 @@ read and write every repository, including the private ones.** Only management n
   address is sent to the dashboard.
 
 A `USER` who calls a management operation from the web UI gets `403 Access Denied` and stays signed in.
+
+The one exception is a team: a `USER` who is a member of a team with the `MANAGE` permission on a repository manages
+that repository, its settings, packages and deploy tokens included. Creating repositories and managing users and teams
+stay with the `ADMIN` role. See [Managing Teams](../managing-teams/).
 
 Only create accounts for people you trust with every repository of the instance. To give a CI job, an outside
 contractor or a single team access to one repository, use a [deploy token](../authenticating-from-ci/#deploy-tokens)
@@ -110,7 +114,8 @@ If you reset your own password, you are signed out as well. To keep your session
 
 ### Delete a user
 
-Open the menu of the user's row, choose **Delete** and confirm. The account and its sessions are gone. Repsy stores no
+Open the menu of the user's row, choose **Delete** and confirm. The account and its sessions are gone, and the user
+leaves their teams. Repsy stores no
 owner for repositories or packages, so nothing else is deleted with the user: their repositories, packages and deploy
 tokens stay as they are.
 

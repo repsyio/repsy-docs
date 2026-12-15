@@ -1,6 +1,6 @@
 +++
 title = "Managing Storage and Cleanup"
-weight = 168
+weight = 169
 description = "Learn the layout of the storage directory, how the trash and cleanup jobs work, and how to plan disk space and upload size limits."
 +++
 

@@ -39,6 +39,14 @@ is older than the [retention](#retention) period.
 A retention or cleanup run records one `retention-run.finish` or `cleanup-run.finish` event for the whole run, with the
 number of versions or tags it deleted; the versions themselves are in the run history of the policy.
 
+{{< product "os" >}}
+Repsy Open Source records these as well:
+
+| Group | What is recorded | Action codes |
+| --- | --- | --- |
+| Teams | Creating, changing and deleting a [team](../../administration/managing-teams/), adding and removing a member, and granting, changing and revoking a team's permission on a repository (the permission before is in the details). | `team.create`, `team.update`, `team.delete`, `team.member-add`, `team.member-remove`, `team.repo-grant`, `team.repo-revoke` |
+{{< /product >}}
+
 {{< product "cloud" >}}
 Repsy Cloud records these as well:
 
@@ -81,7 +89,7 @@ An AI agent that works through a connected application, such as the
 | `sourceIp` | The address of the client. {{< product "os" >}}Behind a reverse proxy, it is the client's address only when the proxy [forwards it](../../administration/running-behind-a-reverse-proxy/#forward-the-clients-address-scheme-and-host).{{< /product >}} |
 | `userAgent` | The `User-Agent` header of the client, cut to 200 characters. |
 | `action` | The action code, see [What Is Recorded](#what-is-recorded). |
-| `targetType`, `targetName` | What was acted on: `session`, `user`, `access-token`, `deploy-token`, `repo`, `key-store`, `public-key`, `retention-policy`, `cleanup-policy`, `package` or `package-version`, and its name. |
+| `targetType`, `targetName` | What was acted on: `session`, `user`, `access-token`, `deploy-token`, `repo`, `key-store`, `public-key`, `retention-policy`, `cleanup-policy`, `package` or `package-version`{{< product "os" >}}, or `team`{{< /product >}}, and its name. |
 | `repoName` | The repository the target belongs to, if any. |
 | `outcome` | `SUCCESS`; `DENIED` (refused for want of a permission); or `FAILED` (a wrong or expired credential, or another failure). |
 | `details` | What changed, as a small JSON object: old and new values, counts, a reason. Never a secret. |

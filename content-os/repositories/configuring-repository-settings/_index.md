@@ -10,8 +10,9 @@ Every repository has a settings page in the web UI. This page goes through its s
 says what each one changes for the people and tools that use the repository, and lists which sections exist for which
 package format.
 
-Only administrators can open the settings page. A user with the `USER` role does not see the **Settings** button, and is
-sent back to the repository list when they open the address of a settings page. See
+Only administrators, and the members of a [team](../../administration/managing-teams/) with the `MANAGE` permission on
+the repository, can open the settings page. Any other user with the `USER` role does not see the **Settings** button,
+and is sent back to the repository list when they open the address of a settings page. See
 [Roles and access](../../administration/managing-users/#roles-and-access).
 
 To open the settings of a repository, use either of these:
@@ -134,6 +135,12 @@ A deploy token belongs to one repository. It is deleted with the repository. A t
 ## Repository Storage
 
 Shows the disk space that the repository uses. It exists for every package format.
+
+## Users
+
+Lists every user of the instance with their permission on the repository and its source: **Direct (user)** or
+**Direct (admin)** when it comes from the user's role, or **Team** with a link to the team whose `MANAGE` permission
+lets a `USER` manage the repository. See [Managing Teams](../../administration/managing-teams/#who-can-use-a-repository).
 
 ## Repository Info
 

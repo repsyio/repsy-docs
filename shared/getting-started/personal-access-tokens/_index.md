@@ -47,10 +47,12 @@ What you may do on a repository is what you may do as its owner or as a collabor
 {{< /product >}}
 
 {{< product "os" >}}
-Every user of the instance can read and write every repository; only the `ADMIN` role manages (see
-[Managing Users](../../administration/managing-users/)). So for a `USER`, `repo:read` and `repo:write` are what limit a
-token, and `repo:manage` does nothing. The panel offers `repo:manage` to administrators only. Because the role is read
-again on every request, a token of a user who is made an administrator later starts to manage at once.
+Every user of the instance can read and write every repository; the `ADMIN` role manages every repository, and a `USER`
+manages only the repositories that one of their [teams](../../administration/managing-teams/) has the `MANAGE`
+permission on (see [Managing Users](../../administration/managing-users/)). So for a `USER`, `repo:read` and
+`repo:write` are what limit a token, and `repo:manage` works only on those repositories. The panel offers `repo:manage`
+to administrators only. Because the role and the teams are read again on every request, a token of a user who is made an
+administrator, or joins such a team, later starts to manage at once.
 {{< /product >}}
 
 ### Creating a Token

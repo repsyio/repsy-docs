@@ -6,7 +6,7 @@ description = "Call the panel REST API of Repsy Open Source from scripts and CI:
 
 # Using the Panel API
 
-The panel API is the set of `/api/...` routes that the web UI calls. Whatever the panel does, a script can do with the same routes: create repositories, manage deploy tokens, list and delete packages, start vulnerability scans and manage users. This page shows how to authenticate, lists the main operations, explains paging and gives a worked example that creates a repository and a deploy token from a CI job.
+The panel API is the set of `/api/...` routes that the web UI calls. Whatever the panel does, a script can do with the same routes: create repositories, manage deploy tokens, list and delete packages, start vulnerability scans and manage users and teams. This page shows how to authenticate, lists the main operations, explains paging and gives a worked example that creates a repository and a deploy token from a CI job.
 
 The package formats (Maven, npm, Docker and so on) have their own wire protocols on the repository port, which this page does not cover. The panel API is served on the port of the web UI, see [Ports and Repository URLs](../../getting-started/ports-and-repository-urls/). In the examples, `<panel-url>` is the address of the web UI of your instance.
 
@@ -128,6 +128,17 @@ These operations need the access token of a sign-in of an administrator.
 | Reset a password | `POST /api/users/<user-id>/actions/reset-password` |
 
 A password has 6 to 50 characters with a digit, a lower case letter and an upper case letter, and no spaces. A value that breaks a rule is refused with `400`, and `errors` has one entry for each rule.
+
+### Teams
+
+Reading the teams needs a signed-in user or a personal access token with `repo:read`; every change needs an administrator. See [Managing Teams](../../administration/managing-teams/#teams-in-the-panel-api) for every route.
+
+| Operation | Request |
+| --- | --- |
+| List teams | `GET /api/teams` |
+| Create a team | `POST /api/teams` with `name` and optionally `description` |
+| Add or remove a member | `PUT` or `DELETE /api/teams/<team-slug>/members/<username>` |
+| Grant a team a permission on a repository | `PUT /api/teams/<team-slug>/repos/<repo-name>` with `permission` (`READ`, `WRITE` or `MANAGE`) |
 
 ### Vulnerability Scanning
 

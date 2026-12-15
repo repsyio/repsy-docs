@@ -23,7 +23,7 @@ To sign out, use **Log out** in the sidebar or in the menu behind your avatar.
 
 - **Header.** The Repsy logo takes you to the dashboard. Next to it are a link to the documentation and your avatar, which
   opens a menu with **Profile**, **Docs** and **Log out**.
-- **Sidebar.** **Dashboard** and **Repositories** for everyone. Administrators also see **Users** and **Security**. **Log
+- **Sidebar.** **Dashboard**, **Repositories** and **Teams** for everyone. Administrators also see **Users** and **Security**. **Log
   out** is at the bottom. On a narrow screen, the sidebar opens with the menu button in the header.
 
 ## Pages
@@ -33,8 +33,9 @@ To sign out, use **Log out** in the sidebar or in the menu behind your avatar.
 | Dashboard | `/` | Every signed-in user |
 | Repositories | `/repositories` | Every signed-in user |
 | A repository | `/<repo-name>` | Every signed-in user |
-| Repository settings | `/<repo-name>/settings` | `ADMIN` |
+| Repository settings | `/<repo-name>/settings` | `ADMIN`, or a member of a team that manages the repository |
 | Users | `/users` | `ADMIN` |
+| Teams | `/users/teams` | Every signed-in user (only `ADMIN` changes teams) |
 | Security | `/security` | `ADMIN` |
 | Profile | `/profile` | Every signed-in user |
 
@@ -85,8 +86,8 @@ Administrators can also delete packages and versions here. See
 
 ### Repository Settings
 
-Administrators reach the settings of a repository from the repository list, or with the **Settings** button of the
-repository. The page has these sections:
+Administrators, and the members of a team that manages the repository, reach the settings of a repository from the
+repository list, or with the **Settings** button of the repository. The page has these sections:
 
 | Section | What it does |
 | --- | --- |
@@ -97,6 +98,7 @@ repository. The page has these sections:
 | Vulnerability Scanning | Whether newly pushed versions are scanned automatically. Only for the package formats the scanner supports. |
 | Deploy Tokens | Creates, rotates and revokes the deploy tokens of the repository. See [Creating a Deploy Token](../creating-a-deploy-token/). |
 | Repository Storage | The disk space the repository uses. |
+| Users | Every user's permission on the repository and whether it comes from their role or a team. See [Managing Teams](../../administration/managing-teams/#who-can-use-a-repository). |
 | Repository Info | Renames the repository and edits its description. |
 | Orphan Layers and Untagged Manifests | For Docker: cleanup actions. |
 | Delete Repository | Deletes the repository and everything in it. |
@@ -109,6 +111,12 @@ Visibility, Package Override and Version Allowance apply the moment you change t
 Administrators manage the user accounts here: create a user and pick the `ADMIN` or `USER` role, rename a user, change the
 role, reset a password and delete a user. The list shows each user's role, creation date and last login, and can be searched
 by username. See [Managing Users](../../administration/managing-users/).
+
+### Teams
+
+Every user sees the teams of the instance, their members and the repositories they have a permission on. Administrators
+create and delete teams, add and remove members, and grant a team a permission on a repository. See
+[Managing Teams](../../administration/managing-teams/).
 
 ### Security
 
@@ -137,7 +145,12 @@ There are two roles. The `USER` role can read and publish in every repository; t
 | Repository settings and deploy tokens | No | Yes |
 | Delete packages and versions | No | Yes |
 | Users page | No | Yes |
+| Teams page: see teams | Yes | Yes |
+| Teams page: create and change teams | No | Yes |
 | Security page | No | Yes |
+
+A `USER` in a team with the `MANAGE` permission on a repository can also open that repository's settings and delete its
+packages and versions, see [Managing Teams](../../administration/managing-teams/).
 
 Pages and buttons that a `USER` cannot use are hidden. If a `USER` opens the address of an administrator page anyway, they
 are sent back to the dashboard or the repository list.

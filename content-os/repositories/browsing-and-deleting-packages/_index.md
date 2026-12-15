@@ -10,7 +10,7 @@ The web UI shows what a repository contains, and gives you the client configurat
 package pages and their controls, and then what deleting a package, a version, an image or a tag removes from the
 repository and what your clients see afterwards.
 
-Everybody who is signed in can browse. Deleting needs the `ADMIN` role. See [Roles and access](../../administration/managing-users/#roles-and-access).
+Everybody who is signed in can browse. Deleting needs the `ADMIN` role, or membership in a team with the `MANAGE` permission on the repository. See [Roles and access](../../administration/managing-users/#roles-and-access) and [Managing Teams](../../administration/managing-teams/).
 
 ## Finding a Package
 

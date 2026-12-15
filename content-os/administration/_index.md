@@ -26,6 +26,7 @@ is configured with environment variables.
 ## Manage users and access
 
 - [Managing Users](managing-users/) creates, edits and deletes users and explains the two roles.
+- [Managing Teams](managing-teams/) groups users into teams and lets a team manage chosen repositories.
 - [Recovering a Lost Password](recovering-a-lost-password/) lists the three ways back in.
 - [Authenticating from CI](authenticating-from-ci/) explains deploy tokens, the failed-login limit and the Basic
   authentication cache.

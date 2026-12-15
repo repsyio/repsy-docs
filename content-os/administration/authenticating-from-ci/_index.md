@@ -1,6 +1,6 @@
 +++
 title = "Authenticating from CI"
-weight = 166
+weight = 167
 description = "Choose a credential for CI jobs, pass a deploy token from GitHub Actions or GitLab CI, and avoid the failed-login limit."
 +++
 
@@ -42,7 +42,7 @@ How Repsy treats a deploy token:
 - **It never deletes.** A token reads and, unless it is read-only, writes, but it can not remove stored files: a job that
   runs `npm unpublish`, deletes a Helm chart version or deletes a Docker manifest is refused with `401`, also with a
   Read/Write token. Those calls need the username and password of an administrator (a service account with the `ADMIN`
-  role, kept out of routine jobs). Publishing, `npm deprecate`, `npm dist-tag`, `cargo yank`, NuGet unlist and
+  role, kept out of routine jobs), or of a user whose [team](../managing-teams/) manages the repository. Publishing, `npm deprecate`, `npm dist-tag`, `cargo yank`, NuGet unlist and
   `gem yank` need write access only.
 - **It expires.** The web UI only accepts an expiry date within one year. An expired token is refused with
   `Deploy token expired.`

@@ -1,6 +1,6 @@
 +++
 title = "Persisting Data and Backups"
-weight = 167
+weight = 168
 description = "Persist the database and the storage directory, back them up, restore them and move an instance to another host."
 +++
 

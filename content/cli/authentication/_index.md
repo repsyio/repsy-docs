@@ -30,6 +30,13 @@ The sign-in lasts 24 hours and is not renewed. When it runs out, commands answer
 
 If the browser cannot be opened (for example over SSH), `rp` prints the address of the authorize screen and keeps waiting for 5 minutes. Open it in a browser on the same machine. If nothing arrives in time, the login fails and `rp` suggests entering a token instead.
 
+### Organizations That Require SSO
+
+If an organization you belong to requires [single sign-on](../../getting-started/organizations/single-sign-on/), choose
+**Sign in with SSO** on the page that opens in the browser and sign in with your work e-mail. The token that `rp` stores
+is then authorized for the organization. A browser sign-in with a password, or a token that no SSO session authorized,
+gets `ssoRequired` or `ssoAuthorizationRequired` for that organization's repositories.
+
 ## Sign In With a Token
 
 Choose **Enter an access token** at the prompt, or skip the question:

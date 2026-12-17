@@ -52,11 +52,12 @@ Repsy Cloud records these as well:
 
 | Group | What is recorded | Action codes |
 | --- | --- | --- |
-| Sign-ins | A refused second-factor code. `auth.login` names the sign-in method in its details: `password`, `totp`, `email-otp`, `oauth` or the OAuth provider. | `auth.mfa-challenge` |
+| Sign-ins | A refused second-factor code. `auth.login` names the sign-in method in its details: `password`, `totp`, `email-otp`, `oauth`, the OAuth provider, or `oidc` and `saml` for [single sign-on](../organizations/single-sign-on/). | `auth.mfa-challenge` |
 | Account and security | Signing up, recovering a password, changing the e-mail address, linking and unlinking a Google, GitHub or GitLab sign-in, adding and removing an MFA device, turning two-factor sign-in on and off, requesting a data export and requesting the deletion of the account. | `user.create`, `user.password-reset`, `user.email-change`, `oauth-account.link`, `oauth-account.unlink`, `mfa-device.add`, `mfa-device.delete`, `mfa.enable`, `mfa.disable`, `data-export.request`, `account.delete-request` |
 | Collaborators and permissions | Giving a user access to a repository, changing their permission (the permission before and after is in the details) and removing their access. | `collaborator.grant`, `collaborator.update`, `collaborator.revoke` |
 | Webhooks | Creating, changing and deleting a webhook and rotating its signing secret. A webhook is named by its id, never by its URL or secret. | `webhook.create`, `webhook.update`, `webhook.delete`, `webhook.rotate` |
 | Plan and domains | A change of plan, whether you made it, the payment provider did or [Repsy support](#repsy-support-entries) did, and adding and removing a custom domain. | `subscription.change`, `custom-domain.create`, `custom-domain.delete` |
+| Single sign-on | Setting up, changing, switching off and removing an organization's connection, its domains and access rules, requiring SSO, linking an account, suspending, reactivating and releasing members, and authorizing a token. They go to the organization's log; see [Single Sign-On](../organizations/single-sign-on/#audit-log). | `sso.connection.create`, `sso.connection.update`, `sso.connection.delete`, `sso.connection.disable`, `sso.domain.add`, `sso.domain.verify`, `sso.domain.unverify`, `sso.domain.remove`, `sso.identity.link`, `sso.access-rule.create`, `sso.access-rule.update`, `sso.access-rule.delete`, `sso.enforcement.change`, `sso.member.suspend`, `sso.member.reactivate`, `sso.member.release`, `sso.token.authorize` |
 
 An AI agent that works through a connected application, such as the
 [remote MCP server](../../cli/mcp/remote/), is recorded with the channel `MCP` and the actor type `ACCESS_TOKEN`.

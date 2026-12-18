@@ -12,8 +12,8 @@ provider (IdP), such as Okta, Microsoft Entra ID, Google Workspace or Keycloak, 
 Your IdP decides who may sign in; Repsy creates their accounts, puts them into teams and can refuse every other way into
 the organization's repositories.
 
-Single sign-on is not available on the Free plan; see the [pricing page](https://repsy.io/pricing) for the plans that
-include it.
+Single sign-on is included in every paid plan (Pro, Popular and Enterprise); it is not available on the Free plan. See
+the [pricing page](https://repsy.io/pricing).
 
 ## Concepts
 

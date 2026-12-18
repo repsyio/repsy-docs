@@ -83,6 +83,11 @@ An Owner can require multi-factor authentication for the organization (the Owner
 on). A member without MFA then cannot use the organization's repositories or pages until they turn MFA on; the
 Settings page lists them for the Owners.
 
+### Single Sign-On
+
+An Owner can let the members sign in through the company's identity provider with OIDC or SAML, put them into teams by
+their IdP groups and require it for the organization's repositories. See [Single Sign-On](single-sign-on/).
+
 ## Teams
 
 A team is a named group of members that is granted a permission on chosen repositories. An Owner creates teams, adds

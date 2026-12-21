@@ -65,7 +65,7 @@ administrator, or joins such a team, later starts to manage at once.
 | --- | --- |
 | Name | Required. It must differ, ignoring case, from your other tokens that are not revoked and have not expired. |
 | Scopes | At least one of **Read repositories** (`repo:read`), **Publish packages** (`repo:write`) and **Manage repositories** (`repo:manage`). |
-| Expiration Date | Up to 365 days from today; the form starts there. A token never lives longer.{{< product "cloud" >}} An account managed by an organization's [single sign-on](../organizations/single-sign-on/#tokens-for-managed-accounts) gets at most 90 days.{{< /product >}} |
+| Expiration Date | Up to 365 days from today; the form starts there. A token never lives longer.{{< product "cloud" >}} An account managed by an organization's [single sign-on](../organizations/single-sign-on/#tokens-for-managed-accounts) gets at most 90 days.{{< /product >}}{{< product "os" >}} A user managed by [single sign-on](../../administration/single-sign-on/#tokens-for-managed-users) gets at most 90 days.{{< /product >}} |
 
 Repsy shows the token once, right after you create it, and keeps only a hash of it. Copy it into your CI system's secret
 store or a password manager straight away. If you lose it, rotate the token to get a new one. A token starts with

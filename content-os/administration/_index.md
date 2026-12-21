@@ -27,6 +27,8 @@ is configured with environment variables.
 
 - [Managing Users](managing-users/) creates, edits and deletes users and explains the two roles.
 - [Managing Teams](managing-teams/) groups users into teams and lets a team manage chosen repositories.
+- [Single Sign-On](single-sign-on/) lets users sign in through your identity provider with OIDC or SAML, maps IdP
+  groups to teams and the `ADMIN` role, and can require SSO.
 - [Recovering a Lost Password](recovering-a-lost-password/) lists the three ways back in.
 - [Authenticating from CI](authenticating-from-ci/) explains deploy tokens, the failed-login limit and the Basic
   authentication cache.

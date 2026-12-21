@@ -477,6 +477,24 @@ set on the bundled scanner. Run such a scanner yourself as described in
 [Running Without Internet Access](../../administration/setting-up-vulnerability-scanning/#running-without-internet-access) and
 connect it with `scanner.external`.
 
+## Add Single Sign-On
+
+An `ADMIN` sets up [single sign-on](../../administration/single-sign-on/) in the web UI; the chart only gives Repsy the
+keys it needs and the recovery switch. The `sso` values take each key from an existing Secret, and the chart generates
+none, because a key that changes makes the stored connection unusable:
+
+```yaml
+sso:
+  encryptKey:
+    existingSecret: repsy-sso          # key sso-encrypt-key: SSO_ENCRYPT_KEY, for OpenID Connect
+  saml:
+    existingSecret: repsy-sso-saml     # keys tls.key and tls.crt: SSO_SAML_SP_KEY and SSO_SAML_SP_CERT, for SAML
+  disabled: false                      # SSO_DISABLED, the recovery switch
+```
+
+[Environment Variables and Helm Values](../../administration/single-sign-on/#with-the-helm-chart) lists every value and
+shows how to create the Secrets. A chart release without the `sso` values takes the same variables in `extraEnv`.
+
 ## Set Other Repsy Settings
 
 The chart has values for the settings that depend on the cluster. Every other environment variable that Repsy reads, listed

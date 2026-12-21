@@ -119,6 +119,13 @@ leaves their teams. Repsy stores no
 owner for repositories or packages, so nothing else is deleted with the user: their repositories, packages and deploy
 tokens stay as they are.
 
+### Users of single sign-on
+
+When the instance has a [single sign-on](../single-sign-on/) connection, the users it manages are marked **SSO**. Their
+row menu offers **Suspend**, **Reactivate** and **Release**, see
+[Users and Suspension](../single-sign-on/#users-and-suspension). While SSO is required, **Reset password** is not
+offered for them: they sign in through the identity provider.
+
 ## The last administrator
 
 Repsy always keeps at least one administrator. It refuses to delete the only `ADMIN` ("You cannot delete the last admin

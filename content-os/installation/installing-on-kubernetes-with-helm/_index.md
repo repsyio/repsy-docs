@@ -493,7 +493,7 @@ sso:
 ```
 
 [Environment Variables and Helm Values](../../administration/single-sign-on/#with-the-helm-chart) lists every value and
-shows how to create the Secrets. A chart release without the `sso` values takes the same variables in `extraEnv`.
+shows how to create the Secrets. The `sso` values come with chart 26.12.1; an older chart takes the same variables in `extraEnv`.
 
 ## Set Other Repsy Settings
 

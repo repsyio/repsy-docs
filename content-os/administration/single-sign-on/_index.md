@@ -267,9 +267,9 @@ sso:
 | `sso.disabled` (`false`) | `SSO_DISABLED` |
 
 A cert-manager Certificate can write the SAML pair too, with `privateKey.encoding: PKCS8`. To use `SSO_DISABLED`, set
-`sso.disabled=true` and upgrade the release, then set it back to `false` once the connection is fixed. Chart releases
-without the `sso` values take the variables in `extraEnv`, with `valueFrom.secretKeyRef`; so do
-`SSO_HTTP_ALLOWED_HOSTS` and `SSO_SAML_METADATA_REFRESH_CRON`. See
+`sso.disabled=true` and upgrade the release, then set it back to `false` once the connection is fixed. The `sso` values
+come with chart 26.12.1; an older chart takes these variables in `extraEnv`, with `valueFrom.secretKeyRef`. Every chart
+takes `SSO_HTTP_ALLOWED_HOSTS` and `SSO_SAML_METADATA_REFRESH_CRON` in `extraEnv`. See
 [Set Other Repsy Settings](../../installation/installing-on-kubernetes-with-helm/#set-other-repsy-settings).
 
 ## Audit Log

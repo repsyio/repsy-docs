@@ -45,6 +45,7 @@ Repsy Open Source records these as well:
 | Group | What is recorded | Action codes |
 | --- | --- | --- |
 | Teams | Creating, changing and deleting a [team](../../administration/managing-teams/), adding and removing a member, and granting, changing and revoking a team's permission on a repository (the permission before is in the details). | `team.create`, `team.update`, `team.delete`, `team.member-add`, `team.member-remove`, `team.repo-grant`, `team.repo-revoke` |
+| Single sign-on | Setting up, changing, switching off and removing the connection and its access rules, requiring SSO, linking a user, and suspending, reactivating and releasing users. An SSO sign-in is an `auth.login` with the `method` `oidc` or `saml`. See [Single Sign-On](../../administration/single-sign-on/#audit-log). | `sso.connection.create`, `sso.connection.update`, `sso.connection.delete`, `sso.connection.disable`, `sso.identity.link`, `sso.access-rule.create`, `sso.access-rule.update`, `sso.access-rule.delete`, `sso.enforcement.change`, `sso.member.suspend`, `sso.member.reactivate`, `sso.member.release` |
 {{< /product >}}
 
 {{< product "cloud" >}}

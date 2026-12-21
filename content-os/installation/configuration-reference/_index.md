@@ -266,6 +266,22 @@ These variables belong to the scanner service, not to Repsy. They come from the 
 The scanner's own README describes the scanner's interface in full, including the lookup of `npm audit` (`POST /advisories`)
 and `GET /status`, which reports the version of Trivy and the dates of its databases.
 
+## Single Sign-On
+
+Keys and switches of the [single sign-on](../../administration/single-sign-on/) connection, which an `ADMIN` sets up in
+the web UI. The connection itself is kept in the database.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SSO_ENCRYPT_KEY` | empty | Encrypts the OIDC client secret in the database: base64 of at least 16 random bytes, for example from `openssl rand -base64 32`. While it is unset, an OIDC connection cannot be saved. Back it up: without it the stored client secret cannot be read and has to be entered again. |
+| `SSO_SAML_SP_KEY` | empty | The SAML service provider's RSA private key in PEM (PKCS#8), which signs Repsy's SAML requests. While it or `SSO_SAML_SP_CERT` is unset, SAML cannot be chosen. A key that cannot be read stops Repsy at startup. |
+| `SSO_SAML_SP_CERT` | empty | The X.509 certificate of `SSO_SAML_SP_KEY` in PEM, published in the service provider metadata. |
+| `SSO_SAML_SP_KEY_NEXT` | empty | During a key rotation, the next service provider key in PEM. Its certificate is published next to the current one, so the identity provider can trust it before it signs. |
+| `SSO_SAML_SP_CERT_NEXT` | empty | The certificate of `SSO_SAML_SP_KEY_NEXT` in PEM. |
+| `SSO_DISABLED` | `false` | The recovery switch of an instance that single sign-on locks out, read at startup: `true` switches the connection off and stops requiring SSO. While it is set the connection cannot be switched on; after it is removed the connection stays off until an `ADMIN` switches it on. An `ADMIN` with a password does not need it to sign in. |
+| `SSO_HTTP_ALLOWED_HOSTS` | empty | Comma-separated hosts of a test identity provider that Repsy may call over plain `http` and at a private or loopback address. Leave it empty in production: every call to the identity provider is then `https` to a public address. |
+| `SSO_SAML_METADATA_REFRESH_CRON` | `0 17 3 * * *` | When the identity provider of a SAML connection is read from its metadata URL, the schedule on which the URL is read again (Spring cron, six fields), so a new certificate of the identity provider is taken without an `ADMIN`. |
+
 ## Audit Log
 
 The [audit log](../../getting-started/audit-log/) is always on. These settings set how long its events are kept and how

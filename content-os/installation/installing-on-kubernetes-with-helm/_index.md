@@ -495,6 +495,13 @@ sso:
 [Environment Variables and Helm Values](../../administration/single-sign-on/#with-the-helm-chart) lists every value and
 shows how to create the Secrets. The `sso` values come with chart 26.12.1; an older chart takes the same variables in `extraEnv`.
 
+## Store the Packages Encrypted in Repsy Cloud
+
+The chart has no dedicated values for [encrypted Repsy Cloud storage](../../administration/encrypted-cloud-storage/):
+set `image.repository` to `repo.repsy.io/repsy/os/repsy-s3`, `STORAGE_BACKEND=repsy-cloud` in `extraEnv`, and the link
+token and the master key from a Secret in `extraEnvFrom`.
+[Setting Up Encrypted Storage](../../administration/encrypted-cloud-storage/setting-up/#with-helm) has the values.
+
 ## Set Other Repsy Settings
 
 The chart has values for the settings that depend on the cluster. Every other environment variable that Repsy reads, listed

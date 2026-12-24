@@ -49,4 +49,3 @@ restore before you rely on it.
 - **Turning encryption on needs a migration.** Files stored before the encryption are not served by an instance that
   encrypts. Move an existing instance with
   [Migrating an Existing Installation](../migrating-an-existing-installation/).
-- **Trash after a rekey.** Files of a repository that were in the trash before a rekey can no longer be read after it.

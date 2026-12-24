@@ -88,8 +88,8 @@ a data key may have leaked, for example together with an old copy of the databas
 2. Choose **Rekey repository**.
 
 The repository stays readable and writable while its files are moved; the page shows the number of files moved so far.
-A restart resumes an interrupted rekey. At the end the old data key is deleted, and files of the repository that were
-already in the trash can no longer be read. A second rekey of the same repository is refused while one runs
+A restart resumes an interrupted rekey. Files of the repository that are in the trash are moved to the new key too, so
+they can still be restored. At the end the old data key is deleted. A second rekey of the same repository is refused while one runs
 (`storageRekeyRunning`), and so is a rekey of a repository that has stored nothing yet (`storageRepoKeyMissing`).
 
 Run a rekey on one instance only, and not while a [migration](../migrating-an-existing-installation/) runs.

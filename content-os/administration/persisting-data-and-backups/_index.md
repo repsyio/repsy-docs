@@ -22,6 +22,11 @@ what to back up, and how to restore an instance or move it to another host.
 The database and the storage directory belong together: the database records which packages exist and the storage
 directory holds their files. Restore both from the same moment.
 
+With [encrypted Repsy Cloud storage](../encrypted-cloud-storage/) the package files are in Repsy Cloud, and the database
+also holds the data keys of the repositories. Back up the database, encrypted, as described in
+[Backing Up and Restoring the Database](../encrypted-cloud-storage/backing-up-and-restoring-the-database/), and keep the
+recovery file of the master key offline: without both, the stored files cannot be read.
+
 ### Set `STORAGE_BASE_PATH` explicitly
 
 The Docker image declares `/app/data` as a volume and sets `STORAGE_BASE_PATH` to `/app/data/storage`, inside it, so that a

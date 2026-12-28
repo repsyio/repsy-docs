@@ -41,6 +41,8 @@ is configured with environment variables.
   instance.
 - [Managing Storage and Cleanup](managing-storage-and-cleanup/) describes the storage layout, the trash folder and the
   background cleanup jobs.
+- [Encrypted Repsy Cloud Storage](encrypted-cloud-storage/) keeps the package files in Repsy Cloud, encrypted by the
+  instance with a key that only you hold, and backs up the database encrypted.
 
 ## Scan for vulnerabilities
 

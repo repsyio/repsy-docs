@@ -73,6 +73,26 @@ or a version, Repsy first moves its files into a `trash` directory inside the di
 
 [Managing Storage and Cleanup](../../administration/managing-storage-and-cleanup/) describes the storage layout and the trash in detail.
 
+## Encrypted Storage
+
+Settings of [encrypted Repsy Cloud storage](../../administration/encrypted-cloud-storage/). `STORAGE_BACKEND=repsy-cloud`
+needs the `repsy-s3` image, which carries the Repsy Cloud storage plugin.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `STORAGE_BACKEND` | `file-system` | Where package files are stored. `repsy-cloud` stores them in Repsy Cloud, encrypted; see [Setting Up Encrypted Storage](../../administration/encrypted-cloud-storage/setting-up/). Any other value needs a storage plugin in `/app/ext`. |
+| `REPSY_CLOUD_STORAGE_TOKEN` | empty | The OS link token (`rsl-...`) of the Repsy Cloud account that stores the files. Required with `repsy-cloud`. |
+| `REPSY_CLOUD_URL` | `https://api.repsy.io` | The Repsy Cloud API that hands out the storage keys. |
+| `REPSY_STORAGE_CACHE_MAX_SIZE` | `1GB` | The local read cache of `repsy-cloud`, encrypted with a key held in memory and emptied at every restart. `0` turns it off. |
+| `STORAGE_ENCRYPTION_ENABLED` | `false` | Encrypts every stored file and its name. Always on with `repsy-cloud`. Turn it on for a new, empty storage only: files stored before it are not served. |
+| `STORAGE_ENCRYPT_KEY` | empty | The master key that wraps the data key of every repository: base64 of at least 16 random bytes, for example from `openssl rand -base64 32`. Wins over the key file. See [Managing the Master Key](../../administration/encrypted-cloud-storage/managing-the-master-key/). |
+| `STORAGE_ENCRYPT_KEY_FILE` | `${STORAGE_BASE_PATH}/keys/storage-master-key.txt` | Where a master key generated in the web UI is kept, on the local disk only. Repsy does not start when its group or others may read it. |
+| `STORAGE_ENCRYPT_KEY_PREVIOUS` | empty | Rotates a master key from `STORAGE_ENCRYPT_KEY`: the new key in `STORAGE_ENCRYPT_KEY`, the current one here, then restart. Remove it afterwards. |
+| `STORAGE_MIGRATION_TARGET` | empty | `repsy-cloud` prepares an existing instance for [migrating](../../administration/encrypted-cloud-storage/migrating-an-existing-installation/) to encrypted storage while it keeps serving from `STORAGE_BACKEND`. |
+
+The `REPSY_BACKUP_*` settings of the encrypted database backup are listed in
+[Backing Up and Restoring the Database](../../administration/encrypted-cloud-storage/backing-up-and-restoring-the-database/#settings).
+
 ## Background Jobs
 
 Repsy runs a few maintenance jobs. The defaults suit most installations.

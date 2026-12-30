@@ -57,6 +57,9 @@ body { margin: 0; background: #07080a; }
 .repsy-api .sidebar-group-title { color: #ff69b4 !important; text-transform: none; font-size: 13px; }
 .repsy-api .section { border-top: 0 !important; }
 .repsy-api .section-container .section { margin: 20px auto; padding: 32px !important; border: 1px solid #1c1d1e; border-radius: 20px; background: #0b0c0e; }
+/* Scalar draws a line and a tint around each group and puts "Show More" over the end of the section; here every section is a card. */
+.repsy-api .section-container { border-top: 0 !important; background: none !important; }
+.repsy-api .show-more { top: 0 !important; }
 .repsy-api .scalar-card { border-radius: 14px; border-color: #39393b; }
 .repsy-api .scalar-card-header { background: #16171a; }
 .repsy-api .property-required { padding: 0 8px; border-radius: 20px; background: #331524; color: #ff87c3 !important; }

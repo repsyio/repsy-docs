@@ -31,6 +31,7 @@
   {{ partial "favicon.html" . }}
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ $version.Get "css/api-reference.css" }}">
+  <link rel="preload" as="script" href="{{ $version.Get "js/scalar/scalar.js" }}">
 </head>
 <body class="repsy-api">
   <header class="repsy-bar">
@@ -48,6 +49,13 @@
   </header>
   <noscript>This page needs JavaScript. The reference is also available as an <a href="{{ $specURL }}">OpenAPI document</a>.</noscript>
   <script id="api-reference" data-url="{{ $specURL }}" data-configuration="{{ $configuration | jsonify }}"></script>
-  <script src="{{ $version.Get "js/scalar/scalar.js" }}"></script>
+  {{- /* Chrome fetches the tab icon once the page has loaded, and Scalar then keeps the page busy for seconds: leave it 100 ms. */}}
+  <script>
+    addEventListener('load', () => setTimeout(() => {
+      const script = document.createElement('script');
+      script.src = {{ $version.Get "js/scalar/scalar.js" }};
+      document.body.append(script);
+    }, 100));
+  </script>
 </body>
 </html>

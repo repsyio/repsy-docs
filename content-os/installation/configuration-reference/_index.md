@@ -80,7 +80,7 @@ needs the `repsy-s3` image, which carries the Repsy Cloud storage plugin.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `STORAGE_BACKEND` | `file-system` | Where package files are stored. `repsy-cloud` stores them in Repsy Cloud, encrypted; see [Setting Up Encrypted Storage](../../administration/encrypted-cloud-storage/setting-up/). Any other value needs a storage plugin in `/app/ext`. |
+| `STORAGE_BACKEND` | `file-system` | Where package files are stored. `repsy-cloud` stores them in Repsy Cloud, encrypted; see [Setting Up Encrypted Storage](../../administration/encrypted-cloud-storage/setting-up/). Any other value needs a storage plugin: a jar in `/app/ext`, usually put there by an image of your own that is built `FROM` the Repsy image. Without a plugin that provides the storage, Repsy does not start. The interface of the plugins can change with every release, so a plugin has to be built for the release it runs on. |
 | `REPSY_CLOUD_STORAGE_TOKEN` | empty | The OS link token (`rsl-...`) of the Repsy Cloud account that stores the files. Required with `repsy-cloud`. |
 | `REPSY_CLOUD_URL` | `https://api.repsy.io` | The Repsy Cloud API that hands out the storage keys. |
 | `REPSY_STORAGE_CACHE_MAX_SIZE` | `1GB` | The local read cache of `repsy-cloud`, encrypted with a key held in memory and emptied at every restart. `0` turns it off. |
@@ -137,7 +137,7 @@ Repsy runs a few maintenance jobs. The defaults suit most installations.
 | `REPO_BASE_URL` | `http://localhost:9090` in the panel of the Docker image. Unset for the npm registry and NuGet, which then derive the address from each request | The public address of the package port, for example `https://repo.example.com`. The panel shows it in its client configuration snippets, the npm registry uses it in the download links (`dist.tarball`) of packages, and NuGet uses it, followed by the repository name, for the addresses in its service index, its registration and its search results. Set it whenever users do not reach Repsy as `localhost:9090`, and always behind a reverse proxy. The Docker start script copies it into the panel, so set it as an environment variable of the container. From source, also edit `static/assets/static-env.js`. |
 | `API_BASE_URL` | Empty: the panel calls the API on its own address | The address that the panel uses to reach the REST API. Set it only when the panel and the API are reached under different addresses. Only the Docker start script reads it, and writes it into the panel; from source, edit `static/assets/static-env.js`. |
 | `SERVER_COMPRESSION_ENABLED` | `true` | Compresses JSON responses of 1 KB or more on the package port, which makes the metadata of npm packages with many versions much smaller. Set it to `false` when a reverse proxy in front of Repsy already compresses. |
-| `SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES` | Every private and loopback address | The addresses of the reverse proxies that Repsy trusts when they send the `X-Forwarded-For` header. This is a setting of the underlying Spring Boot server. It is not defined in Repsy's own configuration file and is described in the README of the project; it has not been checked here. |
+| `SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES` | Every private and loopback address | The addresses of the reverse proxies that Repsy trusts when they send the `X-Forwarded-For` header. This is a setting of the underlying Spring Boot server, see [Running Behind a Reverse Proxy](../../administration/running-behind-a-reverse-proxy/#forward-the-clients-address-scheme-and-host). |
 
 Repsy reads the `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-Port` and `X-Forwarded-For` headers of a reverse
 proxy. See [Running Behind a Reverse Proxy](../../administration/running-behind-a-reverse-proxy/) for a reverse proxy setup.
@@ -173,7 +173,7 @@ of the two ports has its own set of variables, one starting with `API_SSL_` for 
 The built-in policy allows the files of the panel itself and no third-party host: the panel makes no request to another
 origin. A policy that you set in `APP_CSP_POLICY` must allow everything the panel needs, so
 start from the built-in policy when you write one. The other directives of the built-in policy are `default-src 'self'`,
-`object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'` and `form-action 'self'`.
+`object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'` and `form-action 'self' http://127.0.0.1:*`.
 
 Repsy also sends `X-Content-Type-Options: nosniff` on both ports, and `Referrer-Policy` and `X-Frame-Options` on the panel port. [Security Headers and CORS](../../administration/security-headers-and-cors/) explains these settings and headers.
 

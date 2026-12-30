@@ -101,7 +101,8 @@ share the same database schema and the same defaults. If you run an older releas
 `STORAGE_BASE_PATH` before you upgrade.
 
 You can upgrade from any of these releases directly to the current release: there is no release you have to install in
-between.
+between. If your instance has [NuGet versions with build metadata](#nuget-versions-with-build-metadata), do it before
+release 27.03: the job that moves them is to be removed in about that release.
 
 ### Set `DB_URL` if you use PostgreSQL
 
@@ -113,6 +114,22 @@ This matters more than it looks: the Docker image now defaults to the embedded H
 admin user. Nothing is lost, but stop it, set `DB_URL` and start again. To help, Repsy logs a `WARN` at startup that names
 the removed variables and suggests a `DB_URL`, whenever any of them is set, whatever `DB_URL` is. It does not refuse to
 start.
+
+### Remove `DB_CLOSE_ON_EXIT=FALSE` if you use H2
+
+This concerns an instance on the embedded H2 database whose `DB_URL` contains `;DB_CLOSE_ON_EXIT=FALSE`. The Docker image
+had it in its default address up to 26.08.0, the example of the project had it up to 26.08.5, and so did the Helm chart
+in its H2 mode. With this option an ordinary `docker stop` or restart loses recent changes, such as new users and
+packages that were just published. PostgreSQL is not affected.
+
+Do both of these **before** you stop the old container:
+
+- Remove the option from your `DB_URL`, for example
+  `jdbc:h2:file:/app/data/repsy;MODE=PostgreSQL;DB_CLOSE_DELAY=-1`. This also works on the 26.08 releases.
+- Give the container time to close the database. Docker kills a container after 10 seconds: use `docker stop -t 120 repsy`,
+  `stop_grace_period: 120s` in Compose, or `terminationGracePeriodSeconds` in Kubernetes.
+
+A crash can still lose changes on H2. Use PostgreSQL for data you cannot afford to lose.
 
 ### Passwords are upgraded transparently on login
 
@@ -148,6 +165,9 @@ per image and digest, and a tag only points to it.
 - The job reports at `INFO` level, which is shown by default for this job:
   `Docker manifest layout repair: N repaired, N left as they are (no file matches their digest), N failed and will be
   retried`. A manifest whose file is missing or does not match its digest is logged at `WARN` and left untouched.
+- Pushing a tag again, or deleting a tag, now keeps the old manifest and its layers on disk until you run **Delete Untagged
+  Manifests** in the repository settings, so a repository can grow faster than before. See
+  [Managing Docker Tags and Manifests](../../docker/managing-docker-tags-and-manifests/).
 - Let the job finish before you upgrade again: the migration leaves a column that a later release may require to be filled.
 
 **This step cannot be undone.** Once the manifest files are renamed, the previous version can no longer read them, and it
@@ -160,6 +180,31 @@ and kept only its number in the column. The database migration V0028 rewrites ea
 and removes the large object of every row it converts. Large objects of rows that were deleted before the migration are
 not tracked anywhere, so they stay in `pg_largeobject`. They only take space, and the PostgreSQL tool `vacuumlo` removes
 them. Take a backup before you run it. The embedded H2 database needs nothing.
+
+### Helm charts stored under another name
+
+An OCI push whose repository name differs from the `name` in `Chart.yaml` is now refused with `400` (`chartNameMismatch`).
+Manifests that an earlier release stored under such a name are moved to the name of the chart when Repsy starts. When the
+chart already has another manifest under the same tag, Repsy leaves both in place and logs a `WARN`. The progress of this
+job is logged at `INFO`, which is hidden by default: set `LOGGING_LEVEL_IO_REPSY=INFO` to see it.
+
+### NuGet versions with build metadata
+
+NuGet ignores build metadata when it compares versions: `1.0.0+a` and `1.0.0` are the same version. Repsy now stores a
+pushed `1.0.0+a` as `1.0.0`, and moves the versions that an earlier release stored with build metadata when it starts. A
+version that fails is tried again at the next start.
+
+When `1.0.0` already exists next to `1.0.0+a`, Repsy cannot know which of the two is the right one. It leaves both and logs
+the repository, the package and the version at `WARN` on every start. Until you decide, a request for `1.0.0+a` gets the
+files of `1.0.0`. Compare the two, then:
+
+- to keep `1.0.0`, delete the `1.0.0+a` entry in the web UI;
+- to keep the other one, delete `1.0.0` in the web UI and restart Repsy, which then moves `1.0.0+a` to `1.0.0`.
+
+If there is no `1.0.0+a` entry, deleting `1.0.0+a` deletes `1.0.0`, because they are one version.
+
+The job is to be removed in about release 27.03. An instance that skips every release that has it keeps its versions with
+build metadata, and they are not served.
 
 ### The trash is emptied for the first time
 
@@ -192,6 +237,17 @@ a lookup that finds nothing under the exact spelling tries the lowercase spellin
 
 - **The Basic authentication realm is now `Repsy`.** It used to be `Repsy Managed Repository`. Apache Ivy and sbt look up
   credentials by realm, so their configuration must use `Repsy`.
+- **Removing packages with a client needs the right to manage the repository.** `npm unpublish` and the delete request of the
+  classic Helm API are refused with `401` for every deploy token, and for a user who is neither an administrator nor in
+  a [team](../managing-teams/) with `MANAGE` on the repository. A CI job that does this needs the account of such a user.
+  `npm deprecate`, `npm dist-tag`, `cargo yank`, `gem yank` and unlisting a NuGet package still need write access only.
+- **Only administrators create repositories.** A `USER` who tries gets `403`.
+- **Everybody signs in to the web UI once more** after the upgrade. A session of the web UI now ends after 24 hours at
+  most, and changing a password or a username ends the `docker login`, `npm login` and `cargo login` tokens of that user.
+- **The tokens of the web UI and of package clients are separate.** The package endpoints refuse a token of the web UI, and
+  the panel API refuses a token of `npm login`, `docker login` or `cargo login`.
+- **The scanner needs its API key.** The scanner does not start without `SCANNER_API_KEY`, and Repsy with
+  `SECURITY_SCANNER=enabled` does not start without `TRIVY_SCANNER_API_KEY`. Set the same secret on both before you upgrade.
 - **A bearer credential is no longer read from the `?token=` query parameter.** Only the `Authorization` header counts.
   No supported package manager sends the parameter.
 - **Failed logins are limited and successful password checks are cached.** A client that sends wrong credentials is
@@ -212,8 +268,32 @@ a lookup that finds nothing under the exact spelling tries the lowercase spellin
 - **Uploads are checked more strictly.** Repsy refuses uploads that earlier releases accepted, for example Maven files
   outside the artifact layout and POMs whose group id does not match their path (both answered with `400`). See the pages
   of the package formats.
-- **The API of the web UI changed.** Some routes were removed or reshaped. The web UI is the supported way to manage
-  Repsy, and its API is still in beta: scripts that call it directly need to be checked.
+- **A request that loses a concurrent update gets `503` with `Retry-After`** on the package port. Package managers try again
+  by themselves; a script of your own has to.
+- **NuGet search leaves out versions that need SemVer 2.0.0** unless the client sends `semVerLevel=2.0.0`, as NuGet clients do.
+- **The API of the web UI changed**, see [the next section](#changes-of-the-panel-api).
+
+### Changes of the panel API
+
+The API of the web UI is in beta, and 26.10.0 changed it in ways that break scripts written for a 26.08 release. The
+current routes are in the [API reference](../../api-integration/api-reference/).
+
+| Before | Now |
+| --- | --- |
+| `GET /api/repos/{type}/info` and `/count` | `GET /api/repos?type=` and `GET /api/repos/counts` |
+| `POST /api/repos/{type}` | `POST /api/repos` with `type` in the body |
+| `PUT /api/repos/{repo}/deploy-tokens/{id}` to rotate a token | `POST /api/repos/{repo}/deploy-tokens/{id}/actions/rotate` |
+| npm routes with `package` between the repository and the name | `/api/npm/packages/{repo}/{package}/versions` and `/tags`; scoped packages under `/api/npm/scopes/{repo}/{scope}/packages/{package}` |
+| `/api/docker/images/blobs/...` and `/manifests/...` to clean up | `DELETE /api/repos/{repo}/docker/orphan-layers` and `/untagged-manifests` |
+| `GET /api/go/modules/{repo}/search` | `GET /api/go/modules/{repo}?q=` |
+| List filters `name`, `query`, `search`, `version`, `groupName`, `artifactName` | `q`. **The old names are ignored, so the list comes back unfiltered.** |
+| Deploy token fields `read_only`, `expiration_date` | `readOnly`, `expirationDate`. The old names are refused with `400`. |
+| A failed sign-in or a bad token answers `403` | `401` |
+| A signed-in user who is not an administrator gets `401` | `403` |
+| A field left out of `PUT .../settings` is reset to `false` | It keeps its value |
+
+Many answers of the npm, Docker and Go routes no longer have the `msgId` and `data` envelope, and their deletes answer
+`204`. Lists return at most 100 rows per page.
 
 ### What later releases added
 

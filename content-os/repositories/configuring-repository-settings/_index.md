@@ -90,7 +90,7 @@ checked.
 | --- | --- |
 | **Any** (the default) | Any version name. |
 | **SemVer** | [Semantic Versioning](https://semver.org) versions, such as `1.2.3` or `2.0.0-rc.1`. `1.0` and `v1.2.3` are refused. |
-| **CalVer** | Versions in the [CalVer](https://calver.org) format that you enter, such as `YYYY.0M.MICRO`. |
+| **CalVer** | Versions in the [CalVer](https://calver.org) format that you enter, such as `YYYY.0M.MICRO`. The parts are `YYYY`, `YY`, `0Y`, `MM`, `0M`, `WW`, `0W`, `DD`, `0D`, `MAJOR`, `MINOR`, `MICRO` and `MODIFIER`, separated by `.`, `-`, `_` or `+`. A month, week or day has to be in its range. |
 | **Regex** | Versions that the regular expression you enter matches in full. It uses the RE2 syntax and has up to 255 characters. |
 
 **Any** and **SemVer** apply at once. A format or an expression is saved when you press Enter or leave the field.

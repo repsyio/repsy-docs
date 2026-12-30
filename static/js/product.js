@@ -8,7 +8,7 @@
  * - On the site root (data-os-home on the script tag) sends readers who last read Repsy Open Source to its home page.
  * - On other pages shows a dismissible banner when the stored product differs from the page's product.
  *   Deep links are never redirected.
- * - Closes the product switcher menu on Escape and on outside click, and opens it from the header badge.
+ * - Leads from the header badge to the product switcher.
  */
 (function () {
   var KEY = 'repsy-docs-product';
@@ -58,7 +58,6 @@
     var stored = read();
     write(current);
 
-    var summary = switcher.querySelector('summary');
     var links = switcher.querySelectorAll('a[data-product]');
     Array.prototype.forEach.call(links, function (link) {
       link.addEventListener('click', function () {
@@ -66,34 +65,13 @@
       });
     });
 
-    function close(focus) {
-      if (switcher.open) {
-        switcher.open = false;
-        if (focus) {
-          summary.focus();
-        }
-      }
-    }
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') {
-        close(switcher.contains(document.activeElement));
-      }
-    });
-    document.addEventListener('click', function (event) {
-      if (!switcher.contains(event.target) && !event.target.closest('.product-badge')) {
-        close(false);
-      }
-    });
-
-    // The "· Open Source" badge in the header: open the drawer on small screens and the product menu.
+    // The "· Open Source" badge in the header: open the drawer on small screens and focus the other product.
     window.openProductSwitcher = function () {
       var sidebar = document.getElementById('sidebar');
       if (sidebar) {
         sidebar.classList.add('open');
       }
-      switcher.open = true;
-      summary.focus();
+      switcher.querySelector('a[data-product]:not([aria-current])').focus();
     };
 
     showBanner(switcher, current, stored);
@@ -105,16 +83,15 @@
       return;
     }
     var target = switcher.querySelector('a[data-product="' + stored + '"]');
-    var here = switcher.querySelector('a[data-product="' + current + '"] .product-switcher-name');
-    var there = target && target.querySelector('.product-switcher-name');
-    if (!target || !here || !there) {
+    var here = switcher.querySelector('a[data-product="' + current + '"]');
+    if (!target || !here) {
       return;
     }
     var exact = target.getAttribute('data-match') === 'page';
-    banner.querySelector('.product-banner-text').textContent = "You're reading " + here.textContent + ' docs. ';
+    banner.querySelector('.product-banner-text').textContent = "You're reading " + here.getAttribute('data-name') + ' docs. ';
     var link = banner.querySelector('.product-banner-link');
     link.setAttribute('href', target.getAttribute('href'));
-    link.textContent = (exact ? 'Open this page for ' : 'Open the docs of ') + there.textContent;
+    link.textContent = (exact ? 'Open this page for ' : 'Open the docs of ') + target.getAttribute('data-name');
     link.addEventListener('click', function () {
       write(stored);
     });

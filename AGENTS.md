@@ -62,9 +62,9 @@ Rules for templates and configuration:
   `{{< os-version >}}` shortcode renders nothing, so pages must not rely on it (an empty value would leave a bare
   `repsy/os:` in an image tag). Once set, it appears in the header badge and on the Open Source home page.
 
-The sidebar starts with the product switcher (`layouts/partials/product-switcher.html`): two real links to the
-counterpart of the current page in the other product, else the nearest parent section that exists there, else its
-home. The switcher, the "· Open Source" header badge (compact "· OSS" on narrow screens, where the full label does
+The sidebar starts with the product switcher (`layouts/partials/product-switcher.html`): both products side by side,
+the current one filled, as real links to the counterpart of the current page in the other product, else the
+nearest parent section that exists there, else its home. The switcher, the "· Open Source" header badge (compact "· OSS" on narrow screens, where the full label does
 not fit), the "you were reading the other product" banner and
 `static/js/product.js` (remembers the last product in `localStorage`) are only rendered when more than one product
 is built, so the production output stays Cloud-only. "Edit This Page" links to the real source file (`content/`,

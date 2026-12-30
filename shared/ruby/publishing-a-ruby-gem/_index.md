@@ -42,7 +42,7 @@ This produces `my_gem-1.0.0.gem` in the current directory.
 Gem push credentials are kept in `~/.gem/credentials`. Repsy expects a **Basic auth** value (Base64-encoded `username:password`). Run the following command — replace `<username>` and `<password-or-token>` with your actual values:
 
 ```bash
-echo ":repsy: Basic $(echo -n '<username>:<password-or-token>' | base64)" \
+echo ":repsy: Basic $(echo -n '<username>:<password-or-token>' | base64 | tr -d '\n')" \
   >> ~/.gem/credentials
 chmod 0600 ~/.gem/credentials
 ```
@@ -91,7 +91,7 @@ A pre-release version is yanked the same way: `gem yank` has no separate option 
 {{< product "os" >}}
 Add `--platform <platform>` for a gem that was built for a platform other than `ruby`, for example `java`; without it, Repsy looks for the `ruby` platform of that version.
 
-**Note:** Yanking a version removes it from the index, so `gem install` and Bundler no longer find it, and it cannot be pushed again under the same version number. Its `.gem` file stays downloadable from its exact address. Yanking needs the password of an administrator or a **Read/Write** deploy token, and `gem yank` exits with `0` even when Repsy refuses the request, so read its output. See [Yanking Gems](../yanking-gems/).
+**Note:** Yanking a version removes it from the index, so `gem install` and Bundler no longer find it, and it cannot be pushed again under the same version number. Its `.gem` file stays downloadable from its exact address. Yanking needs write access, like publishing: the password of any user, a personal access token with `repo:write` or a **Read/Write** deploy token, and `gem yank` exits with `0` even when Repsy refuses the request, so read its output. See [Yanking Gems](../yanking-gems/).
 {{< /product >}}
 
 {{< /steps >}}

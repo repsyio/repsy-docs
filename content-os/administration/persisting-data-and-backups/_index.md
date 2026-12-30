@@ -16,7 +16,7 @@ what to back up, and how to restore an instance or move it to another host.
 | --- | --- | --- |
 | Database | The embedded H2 file `/app/data/repsy.mv.db` (default), or your PostgreSQL database | Yes |
 | Package files | The directory set by `STORAGE_BASE_PATH` | Yes |
-| Configuration | Your environment variables, and certificate files if you enabled HTTPS | Yes, keep them with your deployment files |
+| Configuration | Your environment variables, and certificate files if you enabled HTTPS. This includes `PROXY_ENCRYPT_KEY`, `SSO_ENCRYPT_KEY` and `STORAGE_ENCRYPT_KEY`, if you set them: without them the values they encrypt cannot be read | Yes, keep them with your deployment files |
 | Password reset markers | `/app/data/password-reset` | No, it is empty except while a reset is pending |
 
 The database and the storage directory belong together: the database records which packages exist and the storage
@@ -41,7 +41,7 @@ docker run -d \
   repo.repsy.io/repsy/os/repsy:latest
 ```
 
-Images up to `26.08.4` did not set `STORAGE_BASE_PATH`: Repsy then stored package files in `.repsy` in the home directory
+Images up to `26.08.5` did not set `STORAGE_BASE_PATH`: Repsy then stored package files in `.repsy` in the home directory
 of its user, `/home/appuser/.repsy`, which is not inside the volume, so the files were lost when the container was removed.
 Outside the image, the same default applies. Use a named volume or a directory that you back up.
 
@@ -202,15 +202,15 @@ Users, repositories, deploy tokens and packages come back, because they are in t
 Moving is a backup on the old host and a restore on the new one:
 
 1. Stop Repsy on the old host and take a cold backup as above.
-2. Restore it on the new host with the same environment variables, the same certificate files if you use HTTPS, and,
-   preferably, the same `OS_APP_JWT_SECRET`.
+2. Restore it on the new host with the same environment variables, the same encryption keys among them, the same
+   certificate files if you use HTTPS, and, preferably, the same `OS_APP_JWT_SECRET`.
 3. If the public address changed, set `REPO_BASE_URL` to the new address, see
    [Running Behind a Reverse Proxy](../running-behind-a-reverse-proxy/#tell-repsy-its-public-addresses).
 4. Point your DNS name or proxy at the new host and stop the old instance for good, so that nobody keeps writing to it.
 
 ## Moving artifacts to the volume
 
-If you started an instance with an image up to `26.08.4` without `STORAGE_BASE_PATH` and want the package files in the volume from now on, copy them
+If you started an instance with an image up to `26.08.5` without `STORAGE_BASE_PATH` and want the package files in the volume from now on, copy them
 into the volume once and then start Repsy with the variable set. The files of an existing container are in its own file
 system, so copy them out of the stopped container first:
 

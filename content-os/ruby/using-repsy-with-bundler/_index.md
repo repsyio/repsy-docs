@@ -26,7 +26,7 @@ end
 
 The block is the important part. Bundler installs the gems inside a block only from that source, so a gem of the same name on rubygems.org can never replace yours. Every source after the first one has to have a block: a `Gemfile` with two global `source` lines is refused with `This Gemfile contains multiple global sources. Each source after the first must include a block to indicate which gems should come from that source`.
 
-The first line, the global source, is for everything else. It is needed when your gem has dependencies that are not in your repository: the repository has only the gems that you pushed, and without `source "https://rubygems.org"` Bundler stops with `Could not find compatible versions ... rainbow ~> 3.0 could not be found in locally installed gems`. The `Gemfile` shown in the **Configure** dialog is only the block, which is enough for a gem without dependencies. A dependency that is in the same repository needs no line of its own: Bundler finds it there.
+The first line, the global source, is for everything else. It is needed when your gem has dependencies that are not in your repository: a repository without an [upstream](../../repositories/configuring-repository-settings/#proxies) has only the gems that you pushed, and without `source "https://rubygems.org"` Bundler stops with `Could not find compatible versions ... rainbow ~> 3.0 could not be found in locally installed gems`. The `Gemfile` shown in the **Configure** dialog is only the block, which is enough for a gem without dependencies. A dependency that is in the same repository needs no line of its own: Bundler finds it there.
 
 Then install:
 

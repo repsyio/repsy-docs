@@ -13,7 +13,7 @@ When the first user of an instance is created, Repsy creates a private Cargo rep
 {{< steps >}}
 ### Create a repository
 
-You need the `ADMIN` role to create repositories. Other users can use every repository, but they cannot create, rename, change or delete one.
+You need the `ADMIN` role to create repositories. Other users can use every repository. They can rename, change or delete one only when a [team](../../administration/managing-teams/) of theirs has the `MANAGE` permission on it.
 
 1. Sign in to the web UI of your instance and go to the **Repositories** tab.
 2. Click **Create Repository**.
@@ -36,13 +36,13 @@ Open the repository in the web UI and click **Configure** to see the `config.tom
 
 ### Get your token
 
-Cargo does not send a username and a password. It sends one token, and for Repsy that token is a **deploy token**:
+Cargo does not send a username and a password. It sends one token: a **deploy token**, or a [personal access token](../../getting-started/personal-access-tokens/) of your user. To create a deploy token:
 
 1. Open **Settings** of the repository (the more options menu (⋮) of the repository in the **Repositories** tab).
 2. Go to **Deploy Tokens** and click **Create Token**.
 3. Fill in the form and copy the token when Repsy shows it. It is shown only once.
 
-A token belongs to one repository and can be **Read/Write** or **Read Only**. A **Read Only** token is enough to resolve, download and install crates, and publishing and yanking need **Read/Write**. A token expires after at most 365 days. You need the `ADMIN` role to create deploy tokens. See [Creating a Deploy Token](../../getting-started/creating-a-deploy-token/).
+A token belongs to one repository and can be **Read/Write** or **Read Only**. A **Read Only** token is enough to resolve, download and install crates, and publishing and yanking need **Read/Write**. A token expires after at most 365 days. You need the `ADMIN` role, or a team with the `MANAGE` permission on the repository, to create deploy tokens. See [Creating a Deploy Token](../../getting-started/creating-a-deploy-token/).
 
 The password of a user account does not work as a Cargo token. A repository that is **Public** can be read without a token, but you still need a **Read/Write** token to publish.
 {{< /steps >}}

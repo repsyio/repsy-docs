@@ -158,7 +158,7 @@ Removing the container, for example to use a new image, does not touch the volum
 
 {{% notice warning %}}
 **Always mount a volume on `/app/data`.** The image sets `STORAGE_BASE_PATH` to `/app/data/storage`, inside it. Keep it
-as a named volume, so that a new container finds the data (see the next paragraph). Images up to `26.08.4` did not set
+as a named volume, so that a new container finds the data (see the next paragraph). Images up to `26.08.5` did not set
 `STORAGE_BASE_PATH` and stored the files in `/home/appuser/.repsy`, inside the container and outside the volume: with such
 an image the database survived a new container and still listed packages whose files were gone. See
 [Upgrading Repsy Open Source](../../administration/upgrading-repsy-open-source/).
@@ -209,10 +209,11 @@ Repsy writes its log to the standard output of the container:
 docker logs -f repsy
 ```
 
-By default only warnings and errors are logged, so a healthy start is quiet. It prints the banner and a few `WARN`
-lines, among them a note that the H2 version is newer than the one the migration tool was tested with; that is expected.
-To see more, add `-e LOGGING_LEVEL_ROOT=INFO` and recreate the container. Do not raise it above `WARN`, for example to `ERROR`: the
-generated admin password and the passwords created by a reset are logged as warnings.
+By default Repsy logs warnings, errors and the progress of the database migrations. A healthy start prints the banner,
+the migrations and a few `WARN` lines, among them a note that the H2 version is newer than the one the migration tool
+was tested with; that is expected. To see more, add `-e LOGGING_LEVEL_ROOT=INFO` and recreate the container. Do not
+raise it above `WARN`, for example to `ERROR`: the generated admin password and the passwords created by a reset are
+logged as warnings.
 
 ## Stopping and Starting
 

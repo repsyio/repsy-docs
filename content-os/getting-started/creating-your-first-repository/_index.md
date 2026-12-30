@@ -45,7 +45,8 @@ The name becomes part of the address of the repository, `<repo-base-url>/<repo-n
 the web UI. See [Ports and Repository URLs](../ports-and-repository-urls/).
 
 These names are reserved, in any letter case, because the web UI or the API already uses them: `login`, `profile`,
-`repositories`, `users`, `security`, `not-found`, `api`, `assets`, `favicon.ico`, `counts` and `security-summary`.
+`repositories`, `users`, `security`, `audit-log`, `not-found`, `api`, `assets`, `favicon.ico`, `counts` and
+`security-summary`.
 Repsy answers "This name is reserved for the panel. Please try another name." when you try one. If the name is taken
 by another repository, it answers "The repository exists. Please try another name."
 

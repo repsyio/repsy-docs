@@ -25,8 +25,8 @@ The address of a repository is the repository address of your instance followed 
 
 ## Good to Know
 
-- Repsy Open Source does not proxy or mirror nuget.org. A project that has a Repsy repository as its only source can only restore what that repository holds. Keep nuget.org in your configuration for everything else, and use package source mapping to say which packages come from where, see [Publishing and Restoring NuGet Packages with the dotnet CLI](publishing-and-restoring-nuget-packages-with-the-dotnet-cli/#using-repsy-next-to-nugetorg).
-- A deploy token works as the API key of `dotnet nuget push`. An account password does not: it only works as the password in your `NuGet.Config`. See [Creating a Deploy Token](../getting-started/creating-a-deploy-token/).
+- By default, a repository holds only what you pushed, so a project that has it as its only source can only restore that. Either keep nuget.org in your configuration and use package source mapping to say which packages come from where, see [Publishing and Restoring NuGet Packages with the dotnet CLI](publishing-and-restoring-nuget-packages-with-the-dotnet-cli/#using-repsy-next-to-nugetorg), or add nuget.org as an upstream of the repository, see [Proxies](../repositories/configuring-repository-settings/#proxies).
+- A deploy token or a personal access token works as the API key of `dotnet nuget push`. An account password does not: it only works as the password in your `NuGet.Config`. See [Creating a Deploy Token](../getting-started/creating-a-deploy-token/) and [Personal Access Tokens](../getting-started/personal-access-tokens/).
 - The service index is served without credentials, also for a private repository. Everything else needs a login, unless the repository is public and the request only reads. Pushing, unlisting and relisting always need credentials.
 - Repsy stores package ids in lower case and versions in their normalized form. NuGet ids are case-insensitive, so clients are not affected.
 - These pages were checked with the .NET SDK 10.0.401, and where noted with 8.0.425.

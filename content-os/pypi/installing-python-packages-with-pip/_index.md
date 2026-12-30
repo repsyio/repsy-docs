@@ -29,10 +29,12 @@ This is the command the web UI shows on the page of a package version. To instal
 | `--index-url` | Uses only this index instead of the default one, `https://pypi.org/simple`. |
 | `--extra-index-url` | Uses this index in addition to the default one, and to any other index you give. |
 
-Repsy Open Source does not fetch packages from other indexes, so a repository has only the packages that you uploaded to it. With `--index-url`, `pip` cannot find the dependencies of your package that live on pypi.org, unless you have uploaded them to the repository too. With `--extra-index-url`, it can.
+By default, a repository has only the packages that you uploaded to it. With `--index-url`, `pip` then cannot find the dependencies of your package that live on pypi.org, unless you have uploaded them to the repository too, or the repository has pypi.org as an upstream, see [Proxies](../../repositories/configuring-repository-settings/#proxies). With `--extra-index-url`, it can.
 
 {{% notice warning %}}
 When `pip` has several indexes, it chooses the highest version of a package from all of them. If a package on pypi.org has the same name as one of your private packages, and a higher version, `pip` installs the one from pypi.org. Give your private packages names that no public package has, and pin the versions of what you install.
+
+A repository with pypi.org as an upstream avoids this: use it alone with `--index-url`. A package that is published in the repository is then served from there only, never mixed with one of the same name upstream.
 {{% /notice %}}
 
 ### Authenticate
@@ -152,7 +154,7 @@ The package name is written in its normalized form: lower case, with runs of `-`
 | `Could not find a version that satisfies the requirement ...` and `No matching distribution found` | The package or the version is not in that repository (Repsy answers `404` with the message `Package not found.` for a package that does not exist), the name is misspelled, or the index URL points at another repository. The package may also need a newer Python than yours (`pip` mentions ignored versions that require a different Python), or a version is a pre-release and needs `--pre`. |
 | `The repository located at ... is not a trusted or secure host and is being ignored` | The index URL starts with `http://` on a host other than `localhost`. Serve the instance over HTTPS, or use `--trusted-host`. |
 | A certificate error | The certificate of the instance is not trusted by your system. Use `--cert`, or install the certificate authority on the machine. |
-| A dependency of your package is not found | The index was given with `--index-url`, and the dependency is not in the repository. Use `--extra-index-url`, or upload the dependency to the repository. |
+| A dependency of your package is not found | The index was given with `--index-url`, and the dependency is not in the repository. Use `--extra-index-url`, upload the dependency to the repository, or add pypi.org as an [upstream](../../repositories/configuring-repository-settings/#proxies) of the repository. |
 
 ### Other Clients
 

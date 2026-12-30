@@ -40,9 +40,9 @@ home = ["HTML", "RSS", "JSON"]
       siteName = "Repsy Open Source"
       # Header badge label on narrow screens, where "Open Source" does not fit next to the logo.
       compactName = "OSS"
-      # The Repsy Open Source release the docs are written for, e.g. "26.10.0". Empty until the release is
-      # known: while it is empty nothing is shown (header badge, home page) and `{{< os-version >}}` renders nothing.
-      version = ""
+      # The Repsy Open Source release the docs are checked against. Shown in the header badge and on the home page, and
+      # rendered by `{{< os-version >}}`. Update it with the docs of a new release.
+      version = "26.12.3"
 
 # content/ is Cloud only, content-os/ is Repsy OS only, shared/ is mounted into both languages.
 [module]

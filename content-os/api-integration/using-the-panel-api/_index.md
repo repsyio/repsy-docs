@@ -22,7 +22,7 @@ There are three ways to prove who you are:
 | --- | --- | --- | --- |
 | Access token of a sign-in | `Authorization: Bearer <token>` | Every operation | Short scripts that sign in themselves, and anything that manages users or passwords. |
 | Personal access token (`rut-...`) | `Authorization: Bearer <token>` | The operations on a repository, listing and creating repositories, and managing personal access tokens | CI and long-running automation. It has scopes, so it can be narrower than its owner, and it expires. |
-| Username and password | HTTP Basic | The operations on one repository only (`/api/repos/<repo-name>/...`) | A quick call against one repository. |
+| Username and password | HTTP Basic | The operations on one repository only (`/api/repos/<repo-name>/...` and `/api/<format>/.../<repo-name>/...`) | A quick call against one repository. |
 
 A deploy token is not a credential of the panel API. It is the credential of a package client, see [Authenticating from CI](../../administration/authenticating-from-ci/).
 
@@ -71,7 +71,7 @@ The answer has the secret in `token`, starting with `rut-`. It is shown once. Th
 | --- | --- |
 | `repo:read` | Download and read repositories, including scan results. |
 | `repo:write` | Also publish and start scans. |
-| `repo:manage` | Also delete, change settings and manage deploy tokens. It gives nothing to a user who is not an administrator. |
+| `repo:manage` | Also delete, change settings and manage deploy tokens. For a user who is not an administrator, it works only on the repositories that a team of theirs manages. |
 
 What a token may do is what its owner may do, narrowed by its scopes. `expirationDate` is optional and at most 365 days ahead, which is also the default. A name can be used by only one of your tokens that is not revoked and has not expired, ignoring case: a second one answers `409` with the code `accessTokenNameInUse`, and the name of a revoked or expired token is free again. A personal access token cannot manage users, a password or a username: those operations need the access token of a sign-in.
 
@@ -111,9 +111,21 @@ A repository name has at most 25 characters: letters, digits, `_` and `-`, and i
 
 The secret of a new or rotated token is in the answer, once.
 
+### Proxies
+
+These operations need the right to manage the repository. See [Proxies](../../repositories/configuring-repository-settings/#proxies).
+
+| Operation | Request |
+| --- | --- |
+| Switch the proxy on or off | `PATCH /api/repos/<repo-name>/proxy` with `proxyEnabled` |
+| List or add upstreams | `GET` or `POST /api/repos/<repo-name>/proxies` |
+| Read, change or remove one | `GET`, `PATCH` or `DELETE /api/repos/<repo-name>/proxies/<proxy-id>` |
+| Change their order | `PUT /api/repos/<repo-name>/proxies/priorities` |
+| Change the cache setting, or empty the cache | `PATCH` or `DELETE /api/repos/<repo-name>/cache` |
+
 ### Packages
 
-Each package format has routes to list and delete what is stored, in the shape `/api/<format>/<plural>/<repo-name>/...`. The plural is `artifacts` for Maven, `packages` for npm, PyPI and NuGet, `crates` for Cargo, `images` for Docker, `modules` for Go, `charts` for Helm and `gems` for Ruby. For example `GET /api/npm/packages/<repo-name>` lists the packages of an npm repository, and `DELETE /api/npm/packages/<repo-name>/<package-name>/versions/<version>` deletes one version. These package routes, like `GET /api/info` and the Maven public-key routes, are newer than release 26.10.0. Look up the exact paths of your release in the [OpenAPI spec](#the-openapi-spec).
+Each package format has routes to list and delete what is stored, in the shape `/api/<format>/<plural>/<repo-name>/...`. The plural is `artifacts` for Maven, `packages` for npm, PyPI and NuGet, `crates` for Cargo, `images` for Docker, `modules` for Go, `charts` for Helm and `gems` for Ruby. For example `GET /api/npm/packages/<repo-name>` lists the packages of an npm repository, and `DELETE /api/npm/packages/<repo-name>/<package-name>/versions/<version>` deletes one version. Look up the exact paths of your release in the [OpenAPI spec](#the-openapi-spec).
 
 ### Users
 
@@ -223,7 +235,7 @@ Use the token as the password of the package client, see [Authenticating from CI
 
 ## Registering Maven PGP Public Keys
 
-The web UI has no form for the public keys that Repsy uses to verify the OpenPGP signatures of Maven artifacts, so register a key with the panel API. The steps and the requests are on [Signing Maven Artifacts](../../maven/signing-maven-artifacts/#registering-a-public-key). The routes are `POST`, `GET` and `DELETE` on `/api/mvn/key-stores/<repo-name>/public-keys`, and they need an administrator.
+You register the public keys that Repsy uses to verify the OpenPGP signatures of Maven artifacts in the **PGP Signature Key Stores** section of the repository settings, or with the panel API. The steps and the requests are on [Signing Maven Artifacts](../../maven/signing-maven-artifacts/#registering-a-public-key). The routes are `POST`, `GET` and `DELETE` on `/api/mvn/key-stores/<repo-name>/public-keys`, and they need the right to manage the repository.
 
 ## Stability and Changes
 
@@ -231,7 +243,7 @@ The panel API is in **beta**, at version `0.1.0`. This is the version of the API
 
 - Until version 1.0 a release can change the API in a way that breaks a script: a path, a field, a status code or an error code can be renamed or removed.
 - Such a change raises the API version in the spec. Read the notes of a release, and the section "Backward incompatible changes" of it, before you upgrade, see [Upgrading Repsy Open Source](../../administration/upgrading-repsy-open-source/).
-- `GET /api/info` needs no credentials and answers the release and the commit of the running server, so a script can check which release it talks to (this route is newer than 26.10.0; a build without build information answers `unknown` for the member it lacks):
+- `GET /api/info` needs no credentials and answers the release and the commit of the running server, so a script can check which release it talks to (a build without build information answers `unknown` for the member it lacks):
 
   ```bash
   curl -s <panel-url>/api/info

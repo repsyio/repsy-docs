@@ -11,7 +11,7 @@ This documentation contains a user guide and samples regarding the use of privat
 
 The address of a Ruby repository is the address of your instance's repository port followed by the name of the repository, `{{% repo-url %}}/<repo-name>`. There is no username in the address. You use the same address for `gem push --host`, `gem install --source` and the `source` line of a `Gemfile`.
 
-A repository has only the gems that you push to it. Bundler and `gem` fetch the dependencies of your gems from the other sources that you configure, such as rubygems.org.
+By default, a repository has only the gems that you push to it, and Bundler and `gem` fetch the dependencies of your gems from the other sources that you configure, such as rubygems.org. You can also add rubygems.org as an upstream of the repository, see [Proxies](../repositories/configuring-repository-settings/#proxies).
 
 ### Getting Started
 

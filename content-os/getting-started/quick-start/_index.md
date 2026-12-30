@@ -63,7 +63,9 @@ start: `maven`, `npm`, `pypi`, `docker`, `cargo`, `go`, `helm`, `nuget` and `rub
 ### Publish a first package
 
 This example pushes a Docker image to the default `docker` repository. Docker accepts a plain-HTTP registry on
-`localhost`, so no extra setup is needed. Log in with your `admin` account, then tag and push any local image:
+`localhost`, so no extra setup is needed. If `insecure-registries` is set in `/etc/docker/daemon.json`, Docker 29 no
+longer makes that exception: add `localhost:9090` to the list and restart Docker. Log in with your `admin` account, then
+tag and push any local image:
 
 ```bash
 docker login localhost:9090 -u admin

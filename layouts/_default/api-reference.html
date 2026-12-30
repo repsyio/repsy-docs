@@ -37,7 +37,7 @@
   <header class="repsy-bar">
     <a class="brand" href="{{ .RelPermalink }}"><img src="{{ "images/logo.svg" | relURL }}" alt="Repsy"><b>API</b></a>
     <span class="beta">Beta</span>
-    {{- /* Like the product switcher of the sidebar: only when more than one product is built, so not in production yet. */ -}}
+    {{- /* Like the product switcher of the sidebar: only when more than one product is built. */ -}}
     {{- if gt (len .AllTranslations) 1 }}
     <nav class="product" aria-label="Product">
       {{- range .AllTranslations }}

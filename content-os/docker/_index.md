@@ -26,4 +26,6 @@ The reference of an image is the address of your instance's repository port, the
 
 - [Managing Docker Tags and Manifests](managing-docker-tags-and-manifests/): what a tag and a manifest are, what deleting each does, images without tags, and the clean-up actions.
 
+A repository can also serve images that it does not hold from an upstream registry such as Docker Hub, see [**Proxies**](../repositories/configuring-repository-settings/#proxies).
+
 To sign your client in with a token instead of your password, see [Personal Access Tokens](../getting-started/personal-access-tokens/). A personal access token reaches every repository you can reach, narrowed to the scopes you pick; a [deploy token](../getting-started/creating-a-deploy-token/) reaches one repository.

@@ -24,6 +24,7 @@ A refused upload changes nothing in the repository. An upload has to pass all of
    The name of the chart in the OCI address has to be the name in `Chart.yaml`. `helm push` takes care of that, because it builds the address from `Chart.yaml`.
 3. **The size limit.** A classic upload of more than 500 MB is refused with `413`. An administrator can change the limit with the `MULTIPART_MAX_FILE_SIZE` and `MULTIPART_MAX_REQUEST_SIZE` environment variables, see the [Configuration Reference](../../installation/configuration-reference/). The limit is for the multipart upload of the classic protocol.
 4. **Package Override.** See [Uploading a Version Again](#uploading-a-version-again).
+5. **Version Policy.** When the repository has a [**Version Policy**](../../repositories/configuring-repository-settings/#version-policy), a new version has to follow it. Otherwise the upload is refused with `403`, `The version does not follow the version policy of this repository.`
 
 A chart that fails the second check is answered with `400` and one of these identifiers:
 
@@ -31,6 +32,8 @@ A chart that fails the second check is answered with `400` and one of these iden
 | --- | --- |
 | `chartYamlNotFound` | `Chart.yaml not found in the chart archive.` |
 | `chartYamlInvalid` | `Chart.yaml is not a valid YAML mapping.` |
+| `chartYamlTooLarge` | `Chart.yaml is larger than 10 MiB.` |
+| `helmChartEmpty` | `The chart part of the request is empty: a chart must have at least one byte.` |
 | `chartNameMissing`, `chartNameInvalid`, `chartNameTooLong` | `Chart name is missing.`, `Invalid chart name.`, `The chart name is longer than 255 characters.` |
 | `chartVersionMissing`, `chartVersionInvalid`, `chartVersionTooLong` | `Chart version is missing.`, `Invalid chart version.`, `The chart version is longer than 64 characters.` |
 | `chartDescriptionInvalid`, `chartAppVersionInvalid`, `chartTypeInvalid` | The value is not a string: `Invalid chart appVersion: it must be a string, quote it (for example "2").` |
@@ -54,7 +57,7 @@ A version that you have deleted no longer exists, so you can publish it again, a
 
 ### Deleting Versions and Charts
 
-Deleting needs the `ADMIN` role. In the web UI other users do not see the delete buttons.
+Deleting needs the `ADMIN` role, or membership in a [team](../../administration/managing-teams/) with the `MANAGE` permission on the repository. Users who do not manage the repository do not see the delete buttons in the web UI.
 
 1. Sign in to the web UI and open the **Repositories** tab. Open your repository.
 2. To delete a whole chart with all its versions, use the menu (⋮) of its row in the list and click **Delete**.
@@ -65,14 +68,14 @@ When you delete the last version of a chart, the chart disappears from the list 
 
 A delete removes the version for both protocols: the chart archive, its OCI tags and manifests, and the OCI blobs that no other manifest of the repository uses any more. The disk usage of the repository drops by the size of what was removed.
 
-You can also delete one version through the classic API, with the username and password of an administrator:
+You can also delete one version through the classic API, with an account that manages the repository:
 
 ```bash
 curl -X DELETE -u <username>:<password-or-token> \
   {{% repo-url path="helm" %}}/<repo-name>/api/charts/<chart-name>/<version>
 ```
 
-It answers `200` when the version is gone and `404` with `chartNotFound` when the chart or the version does not exist. It removes the version for both protocols, like the web UI does. It needs the `ADMIN` role, as the web UI does, because it removes stored files. A user without the `ADMIN` role and a deploy token, also a **Read/Write** one, are refused with `401`. Publishing a chart needs only write access, so a CI job with a Read/Write deploy token can still publish.
+It answers `200` when the version is gone and `404` with `chartNotFound` when the chart or the version does not exist. It removes the version for both protocols, like the web UI does. It needs the same permission as the web UI, because it removes stored files. A user who does not manage the repository and a deploy token, also a **Read/Write** one, are refused with `401`. Publishing a chart needs only write access, so a CI job with a Read/Write deploy token can still publish.
 
 #### What Your Clients See
 

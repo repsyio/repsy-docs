@@ -9,7 +9,7 @@ A published version can never be replaced, see [Publishing and Using Crates with
 ### Prerequisites
 
 - A crate that you published to your Repsy Open Source Cargo repository, and `cargo` set up for the registry, see [Publishing and Using Crates with Cargo](../publishing-and-using-crates-with-cargo/). The examples call the registry `repsy` and the crate `hello_repsy`.
-- A **Read/Write** [deploy token](../creating-a-private-cargo-registry/#get-your-token) of the repository. A **Read Only** token can not yank: Repsy refuses it with `401`.
+- A **Read/Write** [deploy token](../creating-a-private-cargo-registry/#get-your-token) of the repository, or a [personal access token](../../getting-started/personal-access-tokens/) with `repo:write`. A **Read Only** token can not yank: Repsy refuses it with `401`.
 
 ### Yank a Version
 
@@ -63,7 +63,7 @@ The `yanked` flag goes back to `false`. New resolution can choose the version ag
 
 | | Yank | Delete |
 | --- | --- | --- |
-| Who | Anyone with a **Read/Write** deploy token of the repository, with `cargo yank` | An administrator, in the web UI |
+| Who | Anyone with a **Read/Write** deploy token of the repository or a personal access token with `repo:write`, with `cargo yank` | Whoever manages the repository, in the web UI |
 | New projects | Do not choose the version | Cannot find the version |
 | Projects that locked the version | Keep building | Fail to download the file, unless they have it in their Cargo cache |
 | The file | Stays | Is removed |

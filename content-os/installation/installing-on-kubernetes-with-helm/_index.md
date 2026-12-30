@@ -15,7 +15,7 @@ The chart runs Repsy as **one pod**. Repsy is not designed to run as several ins
 replica count: the Deployment has one replica and the strategy `Recreate`, which stops the old pod before it starts the new
 one. A change of the configuration or an upgrade therefore takes Repsy offline for a short time.
 
-The chart and Repsy share their version: chart `26.10.0` installs Repsy `26.10.0`. The commands below use `26.10.0`, the
+The chart and Repsy share their version: chart `26.12.3` installs Repsy `26.12.3`. The commands below use `26.12.3`, the
 release this page was written for. Use the release you want to install instead.
 
 ## What You Need
@@ -46,12 +46,12 @@ use it for real.
 
 ```bash
 helm install repsy-os oci://repo.repsy.io/repsy/os-charts/repsy-os \
-  --version 26.10.0 \
+  --version 26.12.3 \
   --namespace repsy --create-namespace \
   --set admin.initialPassword='<admin-password>'
 ```
 
-Always pass `--version`: the registry does not list the tags of a chart, so Helm cannot look up the latest one for you.
+Always pass `--version`. Without it Helm installs the newest release, and you may get one that you did not choose.
 
 Replace `<admin-password>` with a password of your choice. It needs an uppercase letter, a lowercase letter and a digit, and
 no whitespace, otherwise Repsy refuses to start and the pod restarts again and again. It is used once, on the first start,
@@ -96,7 +96,7 @@ and the commands on this page need that name. A release name that already contai
 To see everything that a chart can be configured with, print its default values:
 
 ```bash
-helm show values oci://repo.repsy.io/repsy/os-charts/repsy-os --version 26.10.0
+helm show values oci://repo.repsy.io/repsy/os-charts/repsy-os --version 26.12.3
 ```
 
 Keep your own values in a file, `values.yaml` in the examples below, and pass it with `-f values.yaml` to `helm install` and
@@ -266,11 +266,12 @@ postgresql:
 Three things to know about the values that the chart generates:
 
 - **It keeps them by looking up the Secret in the cluster.** `helm template`, `helm install --dry-run` and Argo CD cannot do
-  that, so there they change on every render. That restarts the pod and signs everybody out each time. **If you deploy
-  with Argo CD or render the chart yourself, give every secret as an existing Secret.**
-- **The generated database password only exists in the Secret of the release.** If you lose the Secret, for example by
-  uninstalling the release, the PostgreSQL volume still holds the old password and a new one that the chart generates does not
-  match it. Keep your own Secret for a database that holds data.
+  that, so there they change on every render. The pod then gets new secrets at its next restart, which signs everybody
+  out and can lock Repsy out of its database. **If you deploy with Argo CD or render the chart yourself, give every secret as
+  an existing Secret.**
+- **The generated database password only exists in the Secret of the release.** `helm uninstall` keeps that Secret, and a new
+  release with the same name uses it again. If you delete the Secret, the PostgreSQL volume still holds the old password and a
+  new one that the chart generates does not match it. Keep your own Secret for a database that holds data.
 - **`--set` and values files are stored in the cluster.** Helm keeps the values of a release in a Secret of its own, so a
   password given as a plain value is readable by everyone who can read Secrets in that namespace.
 
@@ -450,8 +451,8 @@ the scanner uses to pull Docker images from Repsy. If your cluster does not use 
 - **The cache needs room.** The scanner downloads two vulnerability databases from the internet when it starts, which needs
   outbound access, and keeps them in `/home/appuser/.cache/trivy`. They take about 3 GB, and another 3 GB while a refresh
   downloads a new copy. Without `scanner.persistence.enabled` the cache is an `emptyDir` and the scanner downloads the
-  databases again at every start. The default size of the claim, `2Gi`, is too small: set `scanner.persistence.size` to at least
-  `8Gi`, as above.
+  databases again at every start. The default size of the claim, `scanner.persistence.size`, is
+  `8Gi`. Do not make it smaller.
 - **Scanner and Repsy have the same version.** The tags of both images default to the version of the chart, so they move
   together. Do not set one of `image.tag` and `scanner.image.tag` without the other.
 - **Scans run one at a time** by default. Raise `scanner.workerCount` (`SCANNER_WORKER_COUNT`) to run more at once. The
@@ -467,15 +468,24 @@ scanner:
   existingSecret: repsy-scanner     # its key `scanner-api-key` is the SCANNER_API_KEY of that scanner
 ```
 
-The chart then only sets the Repsy side, and requires the key (`apiKey` or `existingSecret`) and the URL. It always sets
-`DOCKER_INTERNAL_REGISTRY_BASE_URL` to the in-cluster address above and has no value to change it, so a scanner has to reach
-Repsy under that name to scan Docker images. A scanner outside the cluster cannot, so it scans the other formats only.
+The chart then only sets the Repsy side, and requires the key (`apiKey` or `existingSecret`) and the URL. By default it sets
+`DOCKER_INTERNAL_REGISTRY_BASE_URL` to the in-cluster address above. A scanner outside the cluster cannot reach that address:
+set `scanner.dockerRegistryBaseUrl` to one that it can reach, for example `https://repo.example.com`, or Docker images cannot
+be scanned.
 
-**What the chart cannot do for the scanner.** It has no value for the environment of the scanner besides the number of workers.
-The settings that a network without internet access needs, `TRIVY_DB_REPOSITORY` and `TRIVY_JAVA_DB_REPOSITORY`, cannot be
-set on the bundled scanner. Run such a scanner yourself as described in
-[Running Without Internet Access](../../administration/setting-up-vulnerability-scanning/#running-without-internet-access) and
-connect it with `scanner.external`.
+**Set the environment of the scanner.** `scanner.extraEnv` and `scanner.extraEnvFrom` add variables to the bundled scanner. In
+a network without internet access, point it at a mirror of the vulnerability databases:
+
+```yaml
+scanner:
+  extraEnv:
+    - name: TRIVY_DB_REPOSITORY
+      value: registry.example.com/mirror/trivy-db:2
+    - name: TRIVY_JAVA_DB_REPOSITORY
+      value: registry.example.com/mirror/trivy-java-db:1
+```
+
+See [Running Without Internet Access](../../administration/setting-up-vulnerability-scanning/#running-without-internet-access).
 
 ## Add Single Sign-On
 
@@ -521,11 +531,15 @@ extraEnv:
 change of the values recreates the pod. Use the same mechanism for `extraVolumes` and `extraVolumeMounts`, for `podLabels`,
 `podAnnotations`, `nodeSelector`, `tolerations` and `affinity`, and for `serviceAccount`.
 
+`terminationGracePeriodSeconds` (`120`) is how long Kubernetes waits for Repsy to stop. Do not lower it with the embedded H2
+database: a pod that is killed earlier can lose recent changes. `helm show values` lists the remaining values, such as the
+security contexts, the pull policy, and the resources and scheduling of the scanner and PostgreSQL pods.
+
 The chart sets `API_PORT`, `SERVER_PORT` (`service.uiPort` and `service.registryPort`), `STORAGE_BASE_PATH`, `DB_URL`,
 `DB_USERNAME`, `DB_PASSWORD`, `OS_APP_JWT_SECRET`, `ADMIN_INITIAL_PASSWORD`, `REPO_BASE_URL`, `API_BASE_URL`,
-`APP_ALLOWED_ORIGINS` and the settings of the scanner and the HTTPS listeners itself, when you give the matching values. Do not
-set these in `extraEnv` as well. The Service type is `ClusterIP`; `service.type` also
-accepts `NodePort` and `LoadBalancer`.
+`APP_ALLOWED_ORIGINS` and the settings of the scanner, single sign-on and the HTTPS listeners itself, when you give the
+matching values. Do not set these in `extraEnv` as well. The Service type is `ClusterIP`; `service.type` also accepts
+`NodePort` and `LoadBalancer`.
 
 ## Back Up Before You Change Anything
 
@@ -636,7 +650,7 @@ Which of your data this deletes depends on where it is:
 | What | After `helm uninstall` |
 | --- | --- |
 | The Deployment, the Service, the Ingress and the scanner | Deleted. |
-| The Secret of the release | **Deleted**, with the generated session secret and the generated passwords in it. Your own Secrets stay. |
+| The Secret of the release | **Kept**, with the generated session secret and the generated passwords in it. Your own Secrets stay too. |
 | The volume claim `<release>` with the packages, and the H2 database | **Deleted**, and with it the volume, unless the class of the volume keeps it (`reclaimPolicy: Retain`) or you set `persistence.annotations` to `helm.sh/resource-policy: keep`. |
 | The volume claim `data-<release>-postgresql-0` of the PostgreSQL of the chart | **Kept.** Kubernetes does not delete the claims that a StatefulSet created, and Helm does not know them. |
 | The volume claim of the scanner cache | Deleted. |
@@ -651,23 +665,23 @@ persistence:
     helm.sh/resource-policy: keep
 ```
 
-To use a kept volume again, install with the name of the claim. The claim of the PostgreSQL of the chart is found again by its
-name if the release has the same name, but the database also needs the password it was created with, which you read from the
-Secret **before** you uninstall (`kubectl get secret repsy-os -o jsonpath='{.data.postgres-password}' | base64 -d`):
+To use a kept volume again, install with the name of the claim. If the release has the same name, the claim of the PostgreSQL
+of the chart and the Secret with its password are found again by their names. Only if you deleted the Secret do you have to
+give the old password with `--set postgresql.auth.password='<the-old-password>'`:
 
 ```bash
 helm install repsy-os oci://repo.repsy.io/repsy/os-charts/repsy-os \
-  --version 26.10.0 --namespace repsy \
+  --version 26.12.3 --namespace repsy \
   --set persistence.existingClaim=repsy-os \
-  --set postgresql.enabled=true \
-  --set postgresql.auth.password='<the-old-password>'
+  --set postgresql.enabled=true
 ```
 
 The users, repositories and packages are still there afterwards. A kept volume is not deleted by anything else: to remove the
-data for good, delete the claims yourself:
+data for good, delete the claims and the Secret yourself:
 
 ```bash
 kubectl --namespace repsy delete pvc repsy-os data-repsy-os-postgresql-0
+kubectl --namespace repsy delete secret repsy-os
 kubectl --namespace repsy delete pod repsy-os-test-connection
 ```
 
@@ -680,22 +694,20 @@ kubectl --namespace repsy delete pod repsy-os-test-connection
 | The pod restarts again and again and its log has `initial-password does not meet complexity requirements` | The admin password has no uppercase letter, lowercase letter or digit, or contains whitespace. Fix `admin.initialPassword` or the Secret. See [Troubleshooting](../../administration/troubleshooting/#invalid-admin_initial_password). |
 | The pod shows `CreateContainerConfigError` | A Secret or a key that the chart reads does not exist. `kubectl describe pod` names it. For your own database, see [Your Own PostgreSQL](#your-own-postgresql). |
 | `ImagePullBackOff` | The image or its tag does not exist, or the cluster cannot reach `repo.repsy.io`. Check the version you passed to `--version` and `image.tag`, and use `imagePullSecrets` for a private mirror. |
-| The pod does not start and the log has `Failed to obtain JDBC Connection` | The database is not reachable or the credentials are wrong. See [Troubleshooting](../../administration/troubleshooting/#the-database-is-not-reachable). After a reinstall with the PostgreSQL of the chart, the password of the old volume no longer matches a newly generated one: set `postgresql.auth.password` to the old one. |
+| The pod does not start and the log has `Failed to obtain JDBC Connection` | The database is not reachable or the credentials are wrong. See [Troubleshooting](../../administration/troubleshooting/#the-database-is-not-reachable). If the Secret of the release was deleted, the password of the old PostgreSQL volume no longer matches a newly generated one: set `postgresql.auth.password` to the old one. |
 | The pod is killed during an upgrade and starts again | The migrations took longer than the startup probe allows (five minutes). Raise `startupProbe.failureThreshold`. |
 | Everybody is signed out after each upgrade or restart | The session secret changes. It does when you render the chart with Argo CD or `helm template`. Give `auth.jwtSecret.existingSecret`. See [Troubleshooting](../../administration/troubleshooting/#everyone-is-signed-out-after-a-restart). |
 | The web UI shows `http://localhost:9090` in its snippets | `REPO_BASE_URL` is not set. Enable the ingress with a repo host, or set `config.repoBaseUrl`. |
 | `docker login` fails, or clients are sent to `http://` addresses | The controller does not send the `X-Forwarded-*` headers, or the repo host has no HTTPS. See [Tell Repsy Its Public Address](#tell-repsy-its-public-address). |
 | Uploads fail with `413 Request Entity Too Large` | The controller refuses the size before Repsy sees it, or a limit of Repsy applies. See [Expose Repsy with an Ingress](#expose-repsy-with-an-ingress). |
 | Uploads fail because the node runs out of space | Repsy copies uploads to `/tmp`, in the writable layer. Give it a volume, see [Where the Data Lives](#where-the-data-lives). |
-| The scanner pod is `Ready` but scans fail | It may still be downloading the vulnerability databases, which takes a few minutes on the first start. Read `kubectl logs deploy/repsy-os-scanner`, and see [When a Scan Fails](../../administration/setting-up-vulnerability-scanning/#when-a-scan-fails). |
+| The scanner pod stays not `Ready`, or is `Ready` but scans fail | It is not `Ready` while it downloads the vulnerability databases, which takes a few minutes on the first start. If the download keeps failing, the scanner starts anyway and tries again with the first scan. Read `kubectl logs deploy/repsy-os-scanner`, and see [When a Scan Fails](../../administration/setting-up-vulnerability-scanning/#when-a-scan-fails). |
 
 ## What the Chart Does Not Do
 
 - **It does not run more than one Repsy pod.** There is no replica count, and the volume is `ReadWriteOnce`.
 - **It does not move data between the embedded H2 database and PostgreSQL.**
 - **It has no backups.** Neither the volume nor the PostgreSQL of the chart are backed up by it.
-- **It cannot set the environment of the bundled scanner,** apart from the number of workers, see
-  [Add Vulnerability Scanning](#add-vulnerability-scanning).
 - **It does not create certificates,** network policies or monitoring resources.
 
 Anything else that a Kubernetes manifest could express, and that you need, has to be added around the chart, for example with a

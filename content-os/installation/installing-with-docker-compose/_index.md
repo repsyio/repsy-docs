@@ -164,8 +164,8 @@ docker compose down               # remove the containers and the network, keep 
 `docker compose down` keeps the volumes, so the next `docker compose up -d` continues with the same users and packages.
 `docker compose down --volumes` also deletes the volumes, and with them the database and all packages, for good.
 
-Repsy writes only warnings and errors to its log by default, so a healthy start is quiet. Add `LOGGING_LEVEL_ROOT: INFO`
-under `environment` to see more, for example the database migrations. Do not raise it above `WARN`: the generated
+Repsy writes mostly warnings and errors to its log by default, together with the database migrations, so a healthy start
+is short. Add `LOGGING_LEVEL_ROOT: INFO` under `environment` to see more. Do not raise it above `WARN`: the generated
 passwords of a reset are logged as warnings.
 
 ## Adding Vulnerability Scanning

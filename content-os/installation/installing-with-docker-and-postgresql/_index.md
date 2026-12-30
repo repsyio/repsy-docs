@@ -139,8 +139,7 @@ storage before you start a new release, so that you can go back by restoring it.
 [Persisting Data and Backups](../../administration/persisting-data-and-backups/) and
 [Upgrading Repsy Open Source](../../administration/upgrading-repsy-open-source/) describe backups and upgrades.
 
-Migration messages are logged at the `INFO` level, which is not shown by default. Add `-e LOGGING_LEVEL_ROOT=INFO` to
-`docker run` if you want to see them.
+Migration messages are logged at the `INFO` level and shown by default.
 
 ## Stopping and Starting
 

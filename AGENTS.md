@@ -12,8 +12,6 @@ and the upstream `hugo-theme-learn` 2.5.0 theme.
   Open Source only, published under `/os/`.
 - `shared/` — pages that are identical for both products; mounted into both sites, so a page here appears
   in Cloud and in Open Source. Where the products differ, the text goes into `{{< product >}}` blocks.
-- `config/production/hugo.toml` — the production environment: `disableLanguages = ["os"]`, so the Repsy Open Source
-  site is not built or published until it launches.
 - `layouts/` — site-level layout, partial and shortcode overrides.
 - `static/` — images, CSS, JS and mermaid assets.
 - `files/` — files served as-is alongside the docs (e.g. webhook samples).
@@ -58,16 +56,15 @@ Rules for templates and configuration:
   products as languages, Hugo's default would list the Cloud and Open Source version of a page as `hreflang="en-us"`
   alternates of each other. If real translations arrive, restore alternates for translations only.
 - The `[languages.os.params]` `version` param holds the Repsy Open Source release the docs are written for
-  (the next big release, decided in RPS-1374). Keep it empty until the release is known; while it is empty nothing is shown and the
-  `{{< os-version >}}` shortcode renders nothing, so pages must not rely on it (an empty value would leave a bare
-  `repsy/os:` in an image tag). Once set, it appears in the header badge and on the Open Source home page.
+  and were checked against. It appears in the header badge and on the Open Source home page. For a new release check the
+  pages it changes against the release's tag, then update the value in the same pull request.
 
 The sidebar starts with the product switcher (`layouts/partials/product-switcher.html`): both products side by side,
 the current one filled, as real links to the counterpart of the current page in the other product, else the
 nearest parent section that exists there, else its home. The switcher, the "· Open Source" header badge (compact "· OSS" on narrow screens, where the full label does
 not fit), the "you were reading the other product" banner and
 `static/js/product.js` (remembers the last product in `localStorage`) are only rendered when more than one product
-is built, so the production output stays Cloud-only. "Edit This Page" links to the real source file (`content/`,
+is built, which every environment does. "Edit This Page" links to the real source file (`content/`,
 `content-os/` or `shared/`); `editURL` in `config.toml` is the repository's edit URL without a directory.
 
 ## Setup and build
@@ -75,14 +72,12 @@ is built, so the production output stays Cloud-only. "Edit This Page" links to t
 Hugo v0.135.0 is used by CI. Download the theme once (see `README.md` for the exact commands; CI does it via
 `.github/actions/setup-hugo-site`).
 
-- `hugo -w server` — local development server. It uses the `development` environment, which includes
-  both Repsy Cloud and Repsy Open Source (`http://localhost:1313/os/`).
-- `hugo --minify` — production build into `public/`, Repsy Cloud only. The pull request check
+- `hugo -w server` — local development server. It serves both Repsy Cloud and Repsy Open Source
+  (`http://localhost:1313/os/`).
+- `hugo --minify` — production build into `public/`: Repsy Cloud at the root and Repsy Open Source under `public/os/`. The pull request check
   (`build-docs.yml`) and the production deploy run this, so run it before pushing and make sure it succeeds.
-  The output must not change unless you meant to change Cloud content.
-- `hugo --minify --environment staging` — build that also includes Repsy Open Source under `public/os/`; this is what the
-  dev deploy (`deploy-docs-dev.yml`) runs. Preview the Open Source site locally with
-  `hugo server --environment staging`.
+  A change that is meant for one product must not change the output of the other: compare two builds with `diff -r`.
+  The dev deploy (`deploy-docs-dev.yml`) runs the same build with `--environment staging`.
 
 ## Content conventions
 
@@ -159,8 +154,8 @@ panel route, suggested alt text). Show one with the `figure` shortcode:
   ```
 
   Only `figure` survives inside `product`, and not inside a `{{< steps >}}` block, which renders its content with
-  markdownify and drops the HTML. Put the figure before or after the `steps` block. Check that the figure shows in the
-  staging build and that the production build does not change.
+  markdownify and drops the HTML. Put the figure before or after the `steps` block. Check that the figure shows
+  under `/os/` and that the Cloud page does not change.
 - **Stable names.** Pages refer to an image by `<page-slug>/<name>`, so a refresh replaces the pixels and
   changes no page. Never rename a shot that a page uses; add a new one instead. To get a picture that does not exist
   yet, add it to the manifest and `tools/screenshots/src/shots.mjs` (see the README there).

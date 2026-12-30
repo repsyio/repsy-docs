@@ -32,14 +32,13 @@ turns it on or off explicitly. The backup needs the storage encryption, which is
 
 | Store | Used when |
 | --- | --- |
-| **Your account's space in Repsy Cloud** (`backups/`), through the storage plugin | `STORAGE_BACKEND=repsy-cloud`, once the Repsy Cloud storage plugin of your `repsy-s3` release provides it. |
+| **Your account's space in Repsy Cloud** (`backups/`), through the storage plugin | `STORAGE_BACKEND=repsy-cloud`. |
 | **An S3 bucket of yours** | `REPSY_BACKUP_S3_BUCKET` is set. |
 | **A directory** | `REPSY_BACKUP_DIRECTORY` (default `${STORAGE_BASE_PATH}/backups`), on every backend except `repsy-cloud`. |
 
-The first store in this order that is available is used. With `repsy-cloud`, there is no directory store: until the
-plugin of your release stores the backups in Repsy Cloud, set `REPSY_BACKUP_S3_BUCKET`. Without a store the instance
-still starts, and the log and the Database backup card say why no backup runs; with `REPSY_BACKUP_ENABLED=true` set
-explicitly and no store, it does not start.
+The first store in this order that is available is used. With `repsy-cloud`, there is no directory store. Without a
+store the instance still starts, and the log and the Database backup card say why no backup runs; with
+`REPSY_BACKUP_ENABLED=true` set explicitly and no store, it does not start.
 
 A directory on the same disk survives a damaged database, not a lost machine.
 

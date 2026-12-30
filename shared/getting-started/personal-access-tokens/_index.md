@@ -211,7 +211,7 @@ This writes the `ClearTextPassword` entry to your user-level `NuGet.Config`. See
 
 ```bash
 mkdir -p ~/.gem
-echo ":repsy: Basic $(echo -n "<username>:${REPSY_TOKEN}" | base64)" >> ~/.gem/credentials
+echo ":repsy: Basic $(echo -n "<username>:${REPSY_TOKEN}" | base64 | tr -d '\n')" >> ~/.gem/credentials
 chmod 0600 ~/.gem/credentials
 gem push my_gem-1.0.0.gem --host {{% repo-url %}}/<repo-name> --key repsy
 ```

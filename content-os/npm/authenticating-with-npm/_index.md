@@ -15,13 +15,14 @@ npm needs two things to talk to a Repsy registry: the address of the registry, a
 | Install, `npm view`, `npm ping`, `npm search` | A credential | None |
 | `npm whoami` | A credential | A credential |
 | Publish, `npm dist-tag`, `npm deprecate` | A credential with write access | A credential with write access |
-| `npm unpublish` | The username and password of an `ADMIN` account (a deploy token never can) | The username and password of an `ADMIN` account (a deploy token never can) |
+| `npm unpublish` | The username and password, or a personal access token with the `repo:manage` scope, of an account that manages the repository (a deploy token never can) | The username and password, or a personal access token with the `repo:manage` scope, of an account that manages the repository (a deploy token never can) |
 
 A credential is one of these:
 
 - **A user account:** the username and the password of an account of your instance.
+- **A personal access token:** a token of your account, used in place of the password or as the `_authToken`. It reaches every repository you can reach, narrowed to the scopes you pick. See [Personal Access Tokens](../../getting-started/personal-access-tokens/).
 - **A deploy token:** a token of that repository. A **Read Only** token can install but is refused for everything that changes the registry. No deploy token can unpublish, because that removes stored files. The username that goes with it can be any value. See [Creating a Deploy Token](../../getting-started/creating-a-deploy-token/).
-- **A login token:** the token that `npm login` receives from Repsy for your username and password (or for a deploy token). It is valid for 90 days, and `npm logout` revokes it. Changing the password of the account, having it reset by an administrator, or changing the username also ends every login token of that account: Repsy answers `401` with `sessionExpired` (npm shows `E401`), and you run `npm login` again. The login token of a deploy token is not affected.
+- **A login token:** the token that `npm login` receives from Repsy for your username and password (or for a deploy token). It is valid for 90 days, and `npm logout` revokes it. Changing the password of the account, having it reset by an administrator, or changing the username also ends every login token of that account: Repsy answers `401` with `sessionExpired` (npm shows `E401`), and you run `npm login` again. The login token of a deploy token is not affected by that; it ends when the deploy token expires, is rotated or is revoked.
 
 ## Log In with npm login
 
@@ -67,7 +68,7 @@ This writes `@foo:registry=...` into `~/.npmrc`. Together with the token line ab
 
 You can send several scopes to several repositories. Give every repository its own `_authToken` line: npm sends each token only to its own registry.
 
-To use a Repsy registry as the main registry, set `registry` instead. Every package that npm installs then comes from this registry, and Repsy does not proxy npmjs.org:
+To use a Repsy registry as the main registry, set `registry` instead. Every package that npm installs then comes from this registry, so the repository has to hold them all or have npmjs.org as an upstream under [**Proxies**](../../repositories/configuring-repository-settings/#proxies):
 
 ```bash
 npm config set registry {{% repo-url %}}/<repo-name>/
@@ -121,7 +122,8 @@ A job that sends a token Repsy no longer knows (a token that was revoked or rota
 | --- | --- |
 | `ENEEDAUTH` ("This command requires you to be logged in") | npm has no credential for the registry address: you did not log in, the key of the `_authToken` line does not match the address (a missing slash at the end, another host or another repository), or the `.npmrc` file is not the one npm reads. |
 | `E401` ("Unable to authenticate, your authentication token seems to be invalid") | Repsy refused the credential: the token is wrong, expired, revoked or rotated, it belongs to another repository, or it is a **Read Only** deploy token used for a change such as `npm publish`. It is also what you get when the variable in `${NPM_TOKEN}` is not set in CI. |
-| `E403` on `npm publish` (`403 Forbidden - PUT ...`) | The version already exists and the repository does not accept a version that is published again (the **Package Override** setting is off). Publish a new version. |
+| `E403` on `npm publish` (`403 Forbidden - PUT ...`) | The version already exists and the repository does not accept a version that is published again (the **Package Override** setting is off), or the version does not follow the [**Version Policy**](../../repositories/configuring-repository-settings/#version-policy) of the repository. Publish a new version that the repository accepts. |
+| `E413` on `npm publish` (`413 Payload Too Large - PUT ...`) | The publish is larger than the limit of the instance, 500 MB by default. npm sends the package base64-encoded, so a package reaches the limit at about three quarters of that size. An administrator can change the limit with the `NPM_MAX_PUBLISH_SIZE` environment variable. |
 | `You cannot publish over the previously published versions` | npm's own check, made before it sends anything. Publish a new version. |
 | `E404` when installing a package that you published | npm asked npmjs.org: the scope of the package is not routed to Repsy, so `@foo:registry` is missing. |
 | `429 Too Many Requests` | Your address made too many failed credential checks. npm retries with a backoff and then fails. Fix the credential and wait for the time in the `Retry-After` header. |

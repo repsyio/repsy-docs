@@ -188,11 +188,13 @@ Publish a new version instead of replacing an old one whenever you can: a client
 | --- | --- |
 | `401` | The credentials are missing or wrong, or the deploy token is read-only, expired, revoked or belongs to another repository. With `--non-interactive` and no credentials, `twine` stops before it sends anything. |
 | `403`, `fileAlreadyExists` | The file already exists and **Package Override** is **Deny**. Publish a new version, or ask an administrator to allow overriding. |
+| `403`, `versionPolicyViolated`: `The version does not follow the version policy of this repository.` | The **Version Policy** of the repository does not allow this version name, see [Version Policy](../../repositories/configuring-repository-settings/#version-policy). |
 | `404` | The address is not a PyPI repository of your instance: the repository name is wrong, the repository has another type, or the address ends in `/simple`. |
 | `400`, `archiveFileNameInvalid`: `Invalid archive file name. It must start with the package name followed by a hyphen followed by the version name.` | The file name is not in the form above, or it is another kind of file. Check that the version is in the canonical form, and that a local version is written in lower case with `.` between its parts. |
 | `400`, `badVersionString`: `Release version is invalid.` | The version in the metadata is not a valid Python version. |
 | `400`, `archiveVersionMismatch`: `The version in the archive file name does not match the release version.` | The version in the metadata of the upload is not the version in the file name. Build the package again, so that both carry the same version. |
 | `400`, `sha256DigestMissing` or `sha256DigestMismatch` | The upload did not carry the digest of its file, or the digest is not the one of the file. Upload with `twine`. |
+| `400`, `pypiArchiveEmpty`: `The uploaded archive file is empty: it must have at least one byte.` | The file in `dist/` is empty. Build the package again. |
 | `400`, `badPackageMetadata`: `Package metadata is invalid.` | The metadata of the upload could not be read. |
 | `400`, `pypiPackageNameTooLong`, `pypiVersionTooLong`, `pypiArchiveFileNameTooLong` or `pypiRequiresPythonTooLong` | A value is longer than 255 characters. |
 | `413`: `The uploaded content is too large.` | The file is larger than the upload limit of the instance. |

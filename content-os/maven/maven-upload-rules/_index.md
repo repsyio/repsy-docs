@@ -12,7 +12,7 @@ Every file that Maven or Gradle uploads passes a few rules before Repsy Open Sou
 - A **deploy token** with the **Read/Write** access type can upload to its own repository. A **Read Only** token is refused with `401` when it tries to upload, and so is a token that is expired, revoked or from another repository.
 - Nobody can upload anonymously, not even to a public repository: an anonymous upload is refused with `401`.
 
-Only administrators can change the settings below. See [Creating a Private Maven Repository](../creating-private-maven-repository/) for the credentials.
+Only administrators, and the members of a [team](../../administration/managing-teams/) with the `MANAGE` permission on the repository, can change the settings below. See [Creating a Private Maven Repository](../creating-private-maven-repository/) for the credentials.
 
 ### The Layout of a Path
 
@@ -51,8 +51,8 @@ What counts as an override:
 
 - Any file of a release version that is already stored, for example the second `mvn deploy` or `gradle publish` of `1.0.0`, and the checksum of a file that already has one.
 - Not the `maven-metadata.xml` files and their checksums: they are rewritten on every deploy and are never refused.
-- Not a SNAPSHOT deploy by Maven or Gradle. Every deploy writes new timestamped files (`demo-1.1.0-20260925.101010-1.jar`, then `...-2.jar`) and rewrites the metadata, so you can deploy a SNAPSHOT again and again, also with **Deny**.
-- Not a SNAPSHOT deploy by sbt or Apache Ivy. They publish a SNAPSHOT under its literal file names (`demo-1.1.0-SNAPSHOT.jar`) every time, so a repeated deploy replaces those files, also with **Deny**. A timestamped build of Maven or Gradle stays immutable, and so does every file of a release.
+- Not a SNAPSHOT deploy by Maven, Gradle or sbt 2. Every deploy writes new timestamped files (`demo-1.1.0-20260925.101010-1.jar`, then `...-2.jar`) and rewrites the metadata, so you can deploy a SNAPSHOT again and again, also with **Deny**.
+- Not a SNAPSHOT deploy by sbt 1 or Apache Ivy. They publish a SNAPSHOT under its literal file names (`demo-1.1.0-SNAPSHOT.jar`) every time, so a repeated deploy replaces those files, also with **Deny**. A timestamped build stays immutable, and so does every file of a release.
 
 Maven and Gradle stop at the first refusal. A refused redeploy of a release is refused on the first file it sends, so it leaves the repository as it was, and everything that was published earlier stays downloadable.
 
@@ -75,11 +75,15 @@ The rule applies to every file of that kind, also for a version that already exi
 
 When both rules would refuse an upload, Package Override is checked first and you get `artifactOverrideIsProhibited`.
 
+### Version Policy
+
+A repository can require that new versions follow Semantic Versioning, CalVer or a regular expression, see [Version Policy](../../repositories/configuring-repository-settings/#version-policy). A new version that does not is refused with `403`: identifier `versionPolicyViolated`, message `The version does not follow the version policy of this repository.` A SNAPSHOT is judged by its `-SNAPSHOT` version, not by the timestamp of a build. The rule is checked after Package Override and Version Allowance.
+
 ### Checksums, Signatures and Metadata
 
 - A checksum (`.sha1`, `.md5`, `.sha256`, `.sha512`) is judged by the file it belongs to: it has to be in the layout, and it is refused when its file would be refused. A checksum of `maven-metadata.xml` is judged by its directory: only the ones in a SNAPSHOT directory count as SNAPSHOT files.
 - A signature (`.asc`) is verified before it is stored, see [Signing Maven Artifacts](../signing-maven-artifacts/) for the answers.
-- Repsy stores the `maven-metadata.xml` files that your build tool uploads. When none is stored for an artifact, which is what Apache Ivy, sbt and a plain `PUT` leave, Repsy answers a `GET` or `HEAD` of it (and of its checksums) from the versions it has registered, so Maven `LATEST`, `RELEASE` and version ranges, Gradle `1.+` and `latest.release` of Ivy and sbt resolve. It does the same for the file of a group, which Maven uses to find a plugin by its prefix. When a POM registers a version that a stored file does not list, Repsy adds it to the file. Nothing is generated for a signature or for the file in the directory of a SNAPSHOT version. See [Dynamic Versions and maven-metadata.xml](../dynamic-versions-and-maven-metadata/).
+- Repsy stores the `maven-metadata.xml` files that your build tool uploads. When none is stored for an artifact, which is what Apache Ivy, sbt 1 and a plain `PUT` leave, Repsy answers a `GET` or `HEAD` of it (and of its checksums) from the versions it has registered, so Maven `LATEST`, `RELEASE` and version ranges, Gradle `1.+` and `latest.release` of Ivy and sbt resolve. It does the same for the file of a group, which Maven uses to find a plugin by its prefix. When a POM registers a version that a stored file does not list, Repsy adds it to the file. Nothing is generated for a signature or for the file in the directory of a SNAPSHOT version. See [Dynamic Versions and maven-metadata.xml](../dynamic-versions-and-maven-metadata/).
 
 ### Summary of the Answers
 
@@ -89,9 +93,14 @@ When both rules would refuse an upload, Package Override is checked first and yo
 | `403` | `artifactOverrideIsProhibited` | `Artifact override is prohibited in this repository!` | **Package Override** is **Deny** and the file exists |
 | `403` | `releaseVersionsAreProhibited` | `Release versions are prohibited in this repository!` | **Version Allowance** is **snapshots** |
 | `403` | `snapshotVersionsAreProhibited` | `Snapshot versions are prohibited in this repository!` | **Version Allowance** is **releases** |
+| `403` | `versionPolicyViolated` | `The version does not follow the version policy of this repository.` | The version does not follow the **Version Policy** |
 | `400` | `invalidArtifactPath` | `The path is not a valid Maven artifact path. Expected ...` | The path is outside the Maven layout |
 | `400` | `malformedPomFile` | `POM file is malformed or incomplete, please fix it and retry the deployment.` | The POM cannot be read |
 | `400` | `pomGroupIdMismatch` | `The POM declares a groupId that is not the one of its path; ...` | The group of the POM is not the group of the path |
+| `400` | `pomFileTooLarge` | `The POM file is larger than 10 MiB.` | The POM is too large |
+| `400` | `mavenMetadataTooLarge` | `The maven-metadata.xml file is larger than 10 MiB.` | The metadata file is too large |
+| `400` | `mavenSignatureTooLarge` | `The signature file is larger than 64 KiB.` | The `.asc` file is too large |
+| `400` | `mavenUploadBodyEmpty` | `The request body is empty: an artifact must have at least one byte.` | The uploaded file is empty |
 | `422`, `404` | `artifactSignatureNotVerified`, `artifactSigningKeyNotFound`, `artifactSigningKeyNotRegistered`, `pendingSignatureNotVerified` | | A signature is refused, see [Signing Maven Artifacts](../signing-maven-artifacts/#what-your-build-tool-sees) |
 
 The identifier is in the `msgId` field of the JSON body of the answer. Your build tool prints the status and, depending on the tool, the message.

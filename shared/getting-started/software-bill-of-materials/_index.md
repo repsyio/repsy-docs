@@ -263,7 +263,7 @@ Only the first 10000 components of each SBOM can be found. A version whose SBOMs
 
 ## Turning SBOMs Off
 
-Each repository has a **Software Bill of Materials** switch in its settings, right below **Vulnerability Scanning**. It is on
+Each repository has {{< product "cloud" >}}a **Software Bill of Materials**{{< /product >}}{{< product "os" >}}an **SBOM**{{< /product >}} switch in its settings, right below **Vulnerability Scanning**. It is on
 for every repository, new or existing. When you turn it off, the repository keeps no SBOM at all:
 
 - **No published SBOM is kept.** A push still succeeds, but an SBOM shipped with it is not recognised or stored.

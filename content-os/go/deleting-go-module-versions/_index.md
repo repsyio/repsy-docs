@@ -8,7 +8,7 @@ A version of a Go module cannot be overwritten, so deleting it is the only way t
 
 ### Who Can Delete
 
-Deleting needs the `ADMIN` role. Users with the `USER` role do not see the delete buttons. A deploy token cannot delete: Repsy has no delete request for the `go` command or for `curl`, and only the web UI deletes Go modules.
+Deleting needs the `ADMIN` role, or a [team](../../administration/managing-teams/) with the `MANAGE` permission on the repository. Other users do not see the delete buttons. A deploy token cannot delete, and the package port has no delete request for the `go` command or for `curl`: you delete in the web UI or with the [panel API](../../api-integration/using-the-panel-api/).
 
 ### Deleting a Version or a Module
 

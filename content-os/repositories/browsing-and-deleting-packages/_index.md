@@ -48,11 +48,11 @@ page of one version.
 | NuGet | Packages, with stable and pre-release versions side by side | Four install commands and the metadata of the `.nuspec`. |
 | Ruby | Gems | The install commands, the platform and the checksum. |
 
-{{< figure src="os/repositories/browsing-and-deleting-packages/artifact-list.png" alt="The list of artifacts in a Maven group." caption="The artifacts of the group `com.example.shop`: the toolbar has the search, the sort, the refresh button, **Browse Files**, **Configure** and, for administrators, **Settings**." >}}
+{{< figure src="os/repositories/browsing-and-deleting-packages/artifact-list.png" alt="The list of artifacts in a Maven group." caption="The artifacts of the group `com.example.shop`: the toolbar has the search, the sort, the refresh button, **Browse Files**, **Configure** and, for those who manage the repository, **Settings**." >}}
 
 A version that a client marked is still listed, with a badge. A version that was yanked (Cargo and Ruby) or unlisted
-(NuGet) is not deleted, and stays on the list and on its own page. Deleting is a separate action that only an
-administrator can do.
+(NuGet) is not deleted, and stays on the list and on its own page. Deleting is a separate action that needs
+the right to manage the repository.
 
 {{< figure src="os/repositories/browsing-and-deleting-packages/version-list.png" alt="The list of versions of an artifact." caption="The versions of a Maven artifact, with the **Signed** state of each and when it was uploaded. The **Security** column stays empty unless a scanner service is set up." >}}
 
@@ -83,7 +83,7 @@ A download starts through a token that is valid for one minute, so a link you co
 A Docker repository lists **images**. Open an image to see its **tags** with their platform, and open a tag to see its
 manifests. A page of an image also shows the `docker pull` command for it.
 
-{{< figure src="os/docker/pushing-a-docker-image/tag-list.png" alt="The list of tags of a Docker image." caption="The tags of an image. The **Delete Untagged Manifests** button in the toolbar and the row menu are only there for administrators." >}}
+{{< figure src="os/docker/pushing-a-docker-image/tag-list.png" alt="The list of tags of a Docker image." caption="The tags of an image. The **Delete Untagged Manifests** button in the toolbar and the row menu are only there for those who manage the repository." >}}
 
 An image that has lost its last tag stays in the list as **No tags**, together with the number and the size of the
 untagged manifests that it still stores. It can still be pulled by its digest. Its page explains this and offers to
@@ -92,8 +92,8 @@ delete the untagged manifests or the image. See
 
 ## Deleting Packages
 
-Only administrators can delete. For everyone else, the menus and the delete buttons are not there, and a delete request to
-the API is refused with `403`.
+Only administrators and the members of a team with the `MANAGE` permission on the repository can delete. For everyone
+else, the menus and the delete buttons are not there, and a delete request to the API is refused with `403`.
 
 There are two ways to delete:
 

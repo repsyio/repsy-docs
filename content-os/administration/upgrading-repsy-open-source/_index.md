@@ -1,14 +1,14 @@
 +++
 title = "Upgrading Repsy Open Source"
 weight = 170
-description = "Upgrade an instance to a newer image, understand why an upgrade cannot be undone, and see what to know before the next release."
+description = "Upgrade an instance to a newer image, understand why an upgrade cannot be undone, and see what to know when you upgrade from a 26.08 release."
 +++
 
 # Upgrading Repsy Open Source
 
 An upgrade replaces the container with one that runs a newer image. Your data stays in the database and in the storage
 directory, and Repsy updates the database itself when it starts. This page gives the procedure, explains why an upgrade
-cannot be undone, and lists what you need to know when you upgrade from a 26.08 release to the next release.
+cannot be undone, and lists what you need to know when you upgrade from a 26.08 release to 26.10.0 or later.
 
 ## Before you upgrade
 
@@ -77,7 +77,7 @@ backup comes first.
 
 ## Known issue: embedded H2 stops accepting writes (up to 26.08.4)
 
-Every release up to and including 26.08.4 (all published releases, from 26.03.0) that runs on the embedded H2 database
+Every release up to and including 26.08.4 (from 26.03.0) that runs on the embedded H2 database
 stops accepting writes about 30 minutes after it starts. H2 was the default database of the Docker image until 26.08.0;
 26.08.2 to 26.08.4 use it when `DB_URL` points to H2. An instance on PostgreSQL is not affected.
 
@@ -85,8 +85,7 @@ These releases ship H2 2.4.240, which has a bug (fixed in H2 2.5.250): a `CHECK 
 database session that prepared it. The connection pool retires every connection after 30 minutes by default, and after
 that every insert or update of a table with such a constraint fails with `Check constraint invalid ... The database has
 been closed`. You notice it when a repository cannot be created or a login cannot be recorded, and only a restart of
-the container clears it. The next release after 26.08.4 ships H2 2.5.252 and does not have the problem, so the upgrade
-fixes it.
+the container clears it. 26.08.5 and later releases ship H2 2.5.252 and do not have the problem, so an upgrade fixes it.
 
 If you cannot upgrade yet, set `SPRING_DATASOURCE_HIKARI_MAX_LIFETIME=2147483647` on the container, so that the pool
 never retires its connections. `2147483647` milliseconds is about 24.8 days, so restart the container at least that
@@ -94,14 +93,14 @@ often. This was verified on the 26.08.4 image over a 200 second run (repository 
 30 second lifetime it failed from the 20th second on); it was not run for the full 30 minutes. The reliable options are
 to upgrade, or to use PostgreSQL (see [Installing with Docker and PostgreSQL](../../installation/installing-with-docker-and-postgresql/)).
 
-## Upgrading from 26.08.x to the next release
+## Upgrading from 26.08.x to 26.10.0 or later
 
-These are the changes that matter to someone who runs a 26.08 release and upgrades to the next one. Some need an action
+These are the changes that matter to someone who runs a 26.08 release and upgrades to 26.10.0 or later. Some need an action
 before the upgrade, some happen at the first start. The notes were checked against 26.08.2, 26.08.3 and 26.08.4, which
 share the same database schema and the same defaults. If you run an older release, check its defaults for `DB_URL` and
 `STORAGE_BASE_PATH` before you upgrade.
 
-You can upgrade from any of these releases directly to the next release: there is no release you have to install in
+You can upgrade from any of these releases directly to the current release: there is no release you have to install in
 between.
 
 ### Set `DB_URL` if you use PostgreSQL
@@ -117,7 +116,7 @@ start.
 
 ### Passwords are upgraded transparently on login
 
-A 26.08 release stores passwords as salted SHA-256 hashes. The next release stores them with BCrypt. The upgrade
+A 26.08 release stores passwords as salted SHA-256 hashes. 26.10.0 and later releases store them with BCrypt. The upgrade
 does not reset any password: old passwords keep working for the panel and for package clients (Maven, npm, Docker,
 PyPI, Cargo, NuGet, Ruby, Go). Each account's legacy SHA-256 hash is converted to BCrypt when the account signs in
 for the first time after the upgrade.
@@ -146,7 +145,7 @@ per image and digest, and a tag only points to it.
   starts ten minutes after Repsy starts and repeats daily (`DOCKER_MANIFEST_LAYOUT_REPAIR_*`). It can be interrupted and
   resumes where it stopped. Until a manifest has been renamed, Repsy serves it from its old file name, so pulls keep
   working during and after the upgrade.
-- The job reports at `INFO` level, so start Repsy with `LOGGING_LEVEL_IO_REPSY=INFO` to see it:
+- The job reports at `INFO` level, which is shown by default for this job:
   `Docker manifest layout repair: N repaired, N left as they are (no file matches their digest), N failed and will be
   retried`. A manifest whose file is missing or does not match its digest is logged at `WARN` and left untouched.
 - Let the job finish before you upgrade again: the migration leaves a column that a later release may require to be filled.
@@ -164,10 +163,10 @@ them. Take a backup before you run it. The embedded H2 database needs nothing.
 
 ### The trash is emptied for the first time
 
-Earlier releases moved deleted files into a `trash` folder and never removed them. The next release empties it. The first
-run, 15 minutes after start, permanently deletes everything in the trash that is older than `TRASH_RETENTION` (seven
-days by default). If you want to keep those files, copy the `trash` folders away before you upgrade, or start with
-`TRASH_CLEANUP_ENABLED=false`. See [Managing Storage and Cleanup](../managing-storage-and-cleanup/#the-trash).
+Earlier releases moved deleted files into a `trash` folder and never removed them. 26.10.0 and later releases empty it.
+The first run, 15 minutes after start, permanently deletes everything in the trash that is older than `TRASH_RETENTION`
+(seven days by default). If you want to keep those files, copy the `trash` folders away before you upgrade, or start
+with `TRASH_CLEANUP_ENABLED=false`. See [Managing Storage and Cleanup](../managing-storage-and-cleanup/#the-trash).
 
 ### Deploy tokens are stored as hashes
 
@@ -196,9 +195,9 @@ a lookup that finds nothing under the exact spelling tries the lowercase spellin
 - **A bearer credential is no longer read from the `?token=` query parameter.** Only the `Authorization` header counts.
   No supported package manager sends the parameter.
 - **Failed logins are limited and successful password checks are cached.** A client that sends wrong credentials is
-  answered with `429` after 20 failures in a minute. Behind a reverse proxy, check that Repsy trusts it, or all clients
-  share one count. See [Authenticating from CI](../authenticating-from-ci/) and
-  [Running Behind a Reverse Proxy](../running-behind-a-reverse-proxy/).
+  answered with `429` after 20 failures in a minute, and a client that keeps failing is banned for an hour. Behind a
+  reverse proxy, check that Repsy trusts it, or all clients share one count. See [Authenticating from
+  CI](../authenticating-from-ci/) and [Running Behind a Reverse Proxy](../running-behind-a-reverse-proxy/).
 - **The web UI sends a Content-Security-Policy header, and the API allows no other origin by default.** The web UI can no
   longer be shown in a frame. Earlier releases allowed a browser page from any origin to call the API with credentials.
   With `APP_ALLOWED_ORIGINS` empty, the API is now same-origin only and sends no CORS headers. This changes nothing for
@@ -216,9 +215,19 @@ a lookup that finds nothing under the exact spelling tries the lowercase spellin
 - **The API of the web UI changed.** Some routes were removed or reshaped. The web UI is the supported way to manage
   Repsy, and its API is still in beta: scripts that call it directly need to be checked.
 
+### What later releases added
+
+| Release | What is new |
+| --- | --- |
+| 26.11.0 | Clients that send probes are banned, see [The probe ban](../authenticating-from-ci/#the-probe-ban). Try it with `PROBE_THROTTLE_MODE=observe` first if unusual clients use your instance. |
+| 26.12.0 | [Teams](../managing-teams/), the [audit log](../../getting-started/audit-log/) and [retention policies](../../getting-started/retention-policies/). |
+| 26.12.1 | [Single sign-on](../single-sign-on/). |
+| 26.12.2 | [Encrypted Repsy Cloud storage](../encrypted-cloud-storage/) and encrypted database backups. |
+| 26.12.3 | [Proxy repositories](../../repositories/configuring-repository-settings/#proxies). |
+
 ### New settings
 
-The next release adds settings you may want to know about: `REPO_BASE_URL` and `API_BASE_URL`, the upload size limits,
+26.10.0 adds settings you may want to know about: `REPO_BASE_URL` and `API_BASE_URL`, the upload size limits,
 `TRASH_RETENTION`, the cleanup jobs, `PASSWORD_RESET_MARKER_DIR`, `APP_ALLOWED_ORIGINS`, `APP_HSTS_MAX_AGE` and the `APP_CSP_*` settings, and
 the `AUTH_THROTTLE_*` and `BASIC_AUTH_CACHE_*` settings. They are described in the pages of this section.
 

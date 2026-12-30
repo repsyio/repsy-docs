@@ -11,9 +11,8 @@ storage in three steps: prepare, copy, switch. The instance keeps serving from i
 the copy can run while people use it.
 
 {{% notice note %}}
-The migration needs the Repsy Cloud storage plugin of the `repsy-s3` image to offer Repsy Cloud as a migration target.
-Until a release of the `repsy-s3` image does, the Storage encryption page says that no storage plugin provides
-`repsy-cloud`.
+The migration needs the `repsy-s3` image, whose storage plugin offers Repsy Cloud as a migration target. With another image,
+the Storage encryption page says that no storage plugin provides `repsy-cloud`.
 {{% /notice %}}
 
 ## What Is Copied
@@ -55,9 +54,9 @@ current storage. Open **Storage encryption** in the sidebar and set up the maste
 
 ### Copy
 
-On the same page, the **Migration to encrypted storage** card shows the target and the last run. Choose **Start**. The
-copy runs in the background; the card shows the objects and bytes copied, unchanged, deleted, skipped and failed, in
-total and per repository, and refreshes while it runs.
+On the same page, the **Migration to encrypted storage** card shows the target and the last run. Choose **Start
+migration** (**Resume** after a run was stopped). The copy runs in the background; the card shows the objects and bytes
+copied, unchanged, deleted, skipped and failed, in total and per repository, and refreshes while it runs.
 
 **Stop** stops the run, and a restart of the instance interrupts it; the next start takes it up where it was. A run that
 ends with failed files is `FAILED`; start it again to copy what is still missing.

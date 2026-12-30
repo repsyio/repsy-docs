@@ -13,7 +13,7 @@ When the first user of an instance is created, Repsy creates a private Helm repo
 {{< steps >}}
 ### Create a repository
 
-You need the `ADMIN` role to create repositories. Other users can use every repository, but they cannot create, rename, change or delete one.
+You need the `ADMIN` role to create repositories. Other users can use every repository, but they cannot create one. They can rename, change or delete a repository only as a member of a [team](../../administration/managing-teams/) with the `MANAGE` permission on it.
 
 1. Sign in to the web UI of your instance and go to the **Repositories** tab.
 2. Click **Create Repository**.
@@ -37,12 +37,13 @@ Open the repository in the web UI and click **Configure** to see the commands fo
 
 ### Get your credentials
 
-Helm authenticates with HTTP Basic credentials, and there are two choices:
+Helm authenticates with HTTP Basic credentials, and there are three choices:
 
 - **A user account.** Use the username and the password you sign in to the web UI with.
+- **A personal access token.** Use it in place of the password of your account. It reaches every repository you can reach, narrowed to the scopes you pick. See [Personal Access Tokens](../../getting-started/personal-access-tokens/).
 - **A deploy token.** Open **Settings** of the repository (the more options menu (⋮) of the repository in the **Repositories** tab), go to **Deploy Tokens**, click **Create Token**, fill in the form and copy the token when Repsy shows it. It is shown only once. A token belongs to one repository and can be **Read/Write** or **Read Only**. Put the token where Helm asks for the password. Repsy checks only the token, so the username can be any non-empty value.
 
-Use a deploy token in CI jobs and whenever you give somebody access to one repository only. A **Read Only** token is enough to install, and publishing needs **Read/Write**. You need the `ADMIN` role to create deploy tokens. See [Creating a Deploy Token](../../getting-started/creating-a-deploy-token/).
+Use a deploy token in CI jobs and whenever you give somebody access to one repository only. A **Read Only** token is enough to install, and publishing needs **Read/Write**. To create deploy tokens you need the `ADMIN` role, or membership in a [team](../../administration/managing-teams/) with the `MANAGE` permission on the repository. See [Creating a Deploy Token](../../getting-started/creating-a-deploy-token/).
 {{< /steps >}}
 
 {{< figure src="os/helm/publishing-a-helm-chart/configure-dialog.png" alt="The Helm Configuration dialog with the commands of the classic protocol and of the OCI protocol." caption="The **Configure** dialog of a Helm repository with the commands for both protocols. Your instance shows its own address instead of the demo address `repsy.example.com`." >}}

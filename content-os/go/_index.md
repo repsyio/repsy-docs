@@ -7,11 +7,11 @@ description = "Guides for hosting Go module repositories: create one, publish an
 
 # Go
 
-This documentation contains a user guide and samples regarding the use of private and public Go module repositories in Repsy Open Source. A Go repository implements the [Go module proxy protocol](https://go.dev/ref/mod#goproxy-protocol): the `go` command installs from it when `GOPROXY` points at it. It is a push registry, so you upload modules to it yourself, with a single `curl` request. There is no `go publish` command.
+This documentation contains a user guide and samples regarding the use of private and public Go module repositories in Repsy Open Source. A Go repository implements the [Go module proxy protocol](https://go.dev/ref/mod#goproxy-protocol): the `go` command installs from it when `GOPROXY` points at it. You upload your own modules to it with a single `curl` request. There is no `go publish` command.
 
 The address of a Go repository is the address of your instance's repository port followed by the name of the repository, `{{% repo-url %}}/<repo-name>`. There is no username in the address. You use it as the `GOPROXY`, and you upload to `{{% repo-url %}}/<repo-name>/<module-path>/@v/<version>.zip`.
 
-Repsy does not fetch modules from other proxies, and it does not run a checksum database. A private Go repository needs HTTPS, because the `go` command refuses to send credentials over plain HTTP.
+A repository serves the modules that you uploaded, and modules of other proxies when you add them as upstreams, see [Proxies](../repositories/configuring-repository-settings/#proxies). It does not run a checksum database. A private Go repository needs HTTPS, because the `go` command refuses to send credentials over plain HTTP.
 
 ### Getting Started
 

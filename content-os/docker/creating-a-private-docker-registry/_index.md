@@ -13,7 +13,7 @@ When the first user of an instance is created, Repsy creates a private Docker re
 {{< steps >}}
 ### Create a repository
 
-You need the `ADMIN` role to create repositories. Other users can use every repository, but they cannot create, rename, change or delete one.
+You need the `ADMIN` role to create repositories. Other users can use every repository, but they cannot create one. They can rename, change or delete a repository only as a member of a [team](../../administration/managing-teams/) with the `MANAGE` permission on it.
 
 1. Sign in to the web UI of your instance and go to the **Repositories** tab.
 2. Click **Create Repository**. The dialog starts on the type **Docker**, unless the repository list is filtered to another type.
@@ -33,12 +33,13 @@ Open the repository in the web UI and click **Configure** to see the `docker log
 
 ### Get your credentials
 
-The Docker CLI authenticates with a username and a password, and there are two choices:
+The Docker CLI authenticates with a username and a password, and there are three choices:
 
 - **A user account.** Use the username and the password you sign in to the web UI with.
+- **A personal access token.** Use it in place of the password of your account. It reaches every repository you can reach, narrowed to the scopes you pick. See [Personal Access Tokens](../../getting-started/personal-access-tokens/).
 - **A deploy token.** Open **Settings** of the repository (the more options menu (⋮) of the repository in the **Repositories** tab), go to **Deploy Tokens**, click **Create Token**, fill in the form and copy the token when Repsy shows it. It is shown only once. A token belongs to one repository and can be **Read/Write** or **Read Only**. Enter the token where `docker login` asks for the password. Repsy checks only the token, so the username can be any value. See [Creating a Deploy Token](../../getting-started/creating-a-deploy-token/).
 
-Use a deploy token in CI jobs and whenever you give somebody access to one repository only. You need the `ADMIN` role to create deploy tokens.
+Use a deploy token in CI jobs and whenever you give somebody access to one repository only. To create deploy tokens you need the `ADMIN` role, or membership in a [team](../../administration/managing-teams/) with the `MANAGE` permission on the repository.
 {{< /steps >}}
 
 {{< figure src="os/docker/pushing-a-docker-image/configure-dialog.png" alt="The Docker Configuration dialog with the docker login command and the docker pull commands." caption="The **Configure** dialog of a Docker repository with the `docker login` and `docker pull` commands. Your instance shows its own address instead of the demo address `repsy.example.com`." >}}

@@ -15,8 +15,9 @@ administrator or by the operator of the instance. There are three ways. Pick the
 | [A marker file](#a-marker-file) | Any user, also the only administrator | A shell in the container, or access to the data volume. |
 | [An empty password hash](#an-empty-password-hash) | Administrators only | Access to the database. |
 
-In every case Repsy generates a **new random password** and writes it to its log. You cannot choose it. Sign in with it
-and change it on the **Profile** page straight away: the log may be collected somewhere else.
+In every case Repsy generates a **new random password**. You cannot choose it. Repsy shows it once in the web UI when
+another administrator resets it, and writes it to its log in the other two cases. Sign in with it and change it on the
+**Profile** page straight away: the log may be collected somewhere else.
 
 ## Another administrator resets it
 
@@ -101,7 +102,8 @@ Administrators can also be recovered through the database. Setting the password 
 string tells Repsy to generate a new password for that administrator the next time it starts. This works for
 `ADMIN` accounts only. Empty hashes of other users are not reset by it.
 
-The `hash` column cannot be `NULL`, so use an empty string.
+Use an empty string, not `NULL`. A `NULL` hash means that the user has no password because single sign-on created the
+account, and Repsy does not reset it.
 
 ### PostgreSQL
 

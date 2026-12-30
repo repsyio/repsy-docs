@@ -22,9 +22,10 @@ To sign out, use **Log out** in the sidebar or in the menu behind your avatar.
 ## Layout
 
 - **Header.** The Repsy logo takes you to the dashboard. Next to it are a link to the documentation and your avatar, which
-  opens a menu with **Profile**, **Docs** and **Log out**.
-- **Sidebar.** **Dashboard**, **Repositories** and **Teams** for everyone. Administrators also see **Users** and **Security**. **Log
-  out** is at the bottom. On a narrow screen, the sidebar opens with the menu button in the header.
+  opens a menu with **Profile**, **Settings**, **Docs** and **Log out**.
+- **Sidebar.** **Dashboard**, **Repositories** and **Teams** for everyone. Administrators also see **Users**,
+  **Security**, **Single sign-on**, **Storage encryption** and **Audit log**. **Log out** is at the bottom. On a narrow
+  screen, the sidebar opens with the menu button in the header.
 
 ## Pages
 
@@ -36,8 +37,13 @@ To sign out, use **Log out** in the sidebar or in the menu behind your avatar.
 | Repository settings | `/<repo-name>/settings` | `ADMIN`, or a member of a team that manages the repository |
 | Users | `/users` | `ADMIN` |
 | Teams | `/users/teams` | Every signed-in user (only `ADMIN` changes teams) |
+| Single sign-on | `/users/sso` | `ADMIN` |
 | Security | `/security` | `ADMIN` |
+| Storage encryption | `/security/storage-encryption` | `ADMIN` |
+| Components | `/security/components` | `ADMIN` |
+| Audit log | `/audit-log` | `ADMIN` |
 | Profile | `/profile` | Every signed-in user |
+| Settings, with your personal access tokens | `/profile/settings` | Every signed-in user |
 
 Every repository is opened by its name at the top level of the address, which is why some names are reserved when you
 create a repository. See [Creating Your First Repository](../creating-your-first-repository/).
@@ -93,13 +99,20 @@ repository list, or with the **Settings** button of the repository. The page has
 | --- | --- |
 | Visibility | Makes the repository private or public. |
 | Package Override | Allows or refuses uploading a version that already exists. Not available for Cargo and Go, which never overwrite a version. |
+| Version Policy | Which version names can be uploaded: any, Semantic Versioning, a CalVer format or a regular expression. See [Version Policy](../../repositories/configuring-repository-settings/#version-policy). |
 | Version Allowance | For Maven: accept all packages, only snapshots or only releases. For NuGet: all packages, only pre-releases or only stable versions. |
 | PGP Signature Key Stores | For Maven: how uploaded signatures are verified. |
+| Proxies | The upstream registries that the repository fetches missing packages from, and their cache. See [Proxies](../../repositories/configuring-repository-settings/#proxies). |
 | Vulnerability Scanning | Whether newly pushed versions are scanned automatically. Only for the package formats the scanner supports. |
+| SBOM | Whether the repository keeps the software bills of materials of its versions. See [SBOM](../../repositories/configuring-repository-settings/#sbom). |
 | Deploy Tokens | Creates, rotates and revokes the deploy tokens of the repository. See [Creating a Deploy Token](../creating-a-deploy-token/). |
 | Repository Storage | The disk space the repository uses. |
 | Users | Every user's permission on the repository and whether it comes from their role or a team. See [Managing Teams](../../administration/managing-teams/#who-can-use-a-repository). |
+| Audit log | Every change to the repository. See [Audit Log](../../repositories/configuring-repository-settings/#audit-log). |
 | Repository Info | Renames the repository and edits its description. |
+| Pull by Digest Only | For Docker: refuses pulls by tag. See [Pull by Digest Only](../../repositories/configuring-repository-settings/#pull-by-digest-only). |
+| Container Registry Cleanup Policy | For Docker: removes old tags on a schedule. |
+| Retention Policy | For every format except Docker: deletes old versions on a schedule. See [Retention Policies](../retention-policies/). |
 | Orphan Layers and Untagged Manifests | For Docker: cleanup actions. |
 | Delete Repository | Deletes the repository and everything in it. |
 
@@ -122,7 +135,7 @@ create and delete teams, add and remove members, and grant a team a permission o
 
 Administrators see the results of vulnerability scans across all repositories: a chart of the severity distribution and the
 list of scans, which you can filter by severity, package format and repository name. Scanning is optional and has to be set
-up on your instance, so the page stays empty until then. Scanning covers Maven, npm, PyPI and Docker repositories. See
+up on your instance, so the page stays empty until then. Scanning covers Maven, npm, PyPI, Docker and Helm repositories. See
 [Setting Up Vulnerability Scanning](../../administration/setting-up-vulnerability-scanning/) and
 [Reviewing Scan Results](../../repositories/reviewing-scan-results/).
 
@@ -147,7 +160,7 @@ There are two roles. The `USER` role can read and publish in every repository; t
 | Users page | No | Yes |
 | Teams page: see teams | Yes | Yes |
 | Teams page: create and change teams | No | Yes |
-| Security page | No | Yes |
+| Security, Single sign-on, Storage encryption and Audit log pages | No | Yes |
 
 A `USER` in a team with the `MANAGE` permission on a repository can also open that repository's settings and delete its
 packages and versions, see [Managing Teams](../../administration/managing-teams/).

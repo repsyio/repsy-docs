@@ -70,7 +70,7 @@ There is no way to undo a yank. If you yanked the wrong version, delete it in th
 
 ### Delete a Version in the Web UI
 
-Deleting removes the version and its `.gem` file for good, and it is the only way to free a version number that was yanked. It needs the `ADMIN` role.
+Deleting removes the version and its `.gem` file for good, and it is the only way to free a version number that was yanked. It needs the `ADMIN` role, or a team with the `MANAGE` permission on the repository.
 
 1. Sign in to the web UI and open the **Repositories** tab. Open your repository.
 2. Open the gem, and use the menu (⋮) of the version row, or open the version and click **Delete Version**.

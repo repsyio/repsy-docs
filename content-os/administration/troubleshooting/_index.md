@@ -16,7 +16,8 @@ docker logs repsy 2>&1 | tail -n 100
 docker logs -f repsy
 ```
 
-- Repsy logs at `WARN` level by default, so the log is short. A successful start ends with the line
+- Repsy logs at `WARN` level by default, plus the database migrations and blocked clients at `INFO`, so the log is short.
+  A successful start ends with the line
   `repsy started successfully!`, which is logged at `WARN` on purpose.
 - To see what the background jobs do, start Repsy with `LOGGING_LEVEL_IO_REPSY=INFO`. Use `DEBUG` for more.
 - A warning that the H2 version is newer than the one Flyway has been verified with is informational. It appears at every
@@ -124,8 +125,8 @@ and match the password and the alias.
 **Cause:** the client made too many failed password checks in a minute (20 by default), or a proxy makes all clients look
 like one. A stale token in a CI job is a common reason.
 
-**Fix:** correct the credentials, wait for the number of seconds in the `Retry-After` header, and see
-[Authenticating from CI](../authenticating-from-ci/#common-causes-of-a-429).
+**Fix:** correct the credentials, wait for the number of seconds in the `Retry-After` header, and see [Authenticating
+from CI](../authenticating-from-ci/#common-causes-of-a-429). A client that keeps failing is banned for an hour.
 
 ### Everyone is signed out after a restart
 
@@ -163,10 +164,12 @@ marker. See [Managing Users](../managing-users/#rules-for-usernames-and-password
 
 ### `http: server gave HTTP response to HTTPS client`
 
-**Cause:** Docker (or Helm) expects HTTPS and Repsy answers plain HTTP. Docker only allows plain HTTP for `localhost`.
+**Cause:** Docker (or Helm) expects HTTPS and Repsy answers plain HTTP. Docker only allows plain HTTP for `localhost`,
+and Docker 29 not even there when `insecure-registries` is set in `/etc/docker/daemon.json`.
 
 **Fix:** enable HTTPS, or put a TLS proxy in front, see [Enabling HTTPS](../enabling-https/). For a test, add the
-registry to `insecure-registries`, see [Docker over plain HTTP](../enabling-https/#docker-over-plain-http).
+registry, for example `localhost:9090`, to `insecure-registries` and restart Docker, see [Docker over plain
+HTTP](../enabling-https/#docker-over-plain-http).
 
 ### `x509: certificate signed by unknown authority`
 
@@ -201,7 +204,7 @@ browser console that the request was blocked by CORS policy: the API allows no o
 
 ### My packages disappeared after I recreated the container
 
-**Cause:** the package files were not in a volume. Images up to `26.08.4` stored them in `/home/appuser/.repsy` unless you
+**Cause:** the package files were not in a volume. Images up to `26.08.5` stored them in `/home/appuser/.repsy` unless you
 set `STORAGE_BASE_PATH`, which is part of the container and is deleted with it. The current image stores them in
 `/app/data/storage`, on the volume `/app/data`, so this happens to it only when the volume is not the one the old container used. A volume created
 without a name is also new for every container.

@@ -157,8 +157,9 @@ content is too large." Each limit is a variable that accepts a size such as `100
 | `RUBY_MAX_GEM_SIZE` | `500MB` | A gem pushed with `gem push`. |
 | `CARGO_MAX_CRATE_SIZE` | `100MB` | A crate published with `cargo publish`. |
 | `GO_MAX_MODULE_ZIP_SIZE` | `500MB` | The module zip that a `go` client publishes. The default is 500 MiB (524,288,000 bytes): a zip of 501,000,000 bytes is accepted, one of 525,000,000 bytes is refused with `413`. |
+| `NPM_MAX_PUBLISH_SIZE` | `500MB` | The whole request of an `npm publish`. It carries the tarball in Base64, so it is about a third larger than the tarball. |
 
-Repsy has no size setting for the other formats, such as Maven, npm and Docker layers. A reverse proxy in front of Repsy
+Repsy has no size setting for the other formats, such as Maven and Docker layers. A reverse proxy in front of Repsy
 can have its own limit, see [Running Behind a Reverse Proxy](../running-behind-a-reverse-proxy/#large-uploads).
 
 ## Disk space

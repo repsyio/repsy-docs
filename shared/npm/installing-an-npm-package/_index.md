@@ -39,7 +39,7 @@ An unscoped package has no scope that npm could route to a registry. To install 
 npm config set registry {{% repo-url %}}/<repo-name>/
 ```
 
-Repsy Open Source does not proxy or mirror npmjs.org, so npm can then only install what this repository holds. Anything from npmjs.org, including the dependencies of your own packages, is not found. Publishing your packages under a scope and routing only that scope to Repsy avoids this.
+npm can then only install what this repository holds, unless the repository has an upstream such as `https://registry.npmjs.org` under [**Proxies**](../../repositories/configuring-repository-settings/#proxies). Without one, anything from npmjs.org, including the dependencies of your own packages, is not found. Publishing your packages under a scope and routing only that scope to Repsy avoids this.
 
 ### Lockfiles
 

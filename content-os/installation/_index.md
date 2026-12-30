@@ -31,8 +31,9 @@ All options run the same application, so everything else in this documentation a
   added next to them: HTTP is never turned off.
 - **A database.** It holds users, repositories, package metadata and deploy tokens. Repsy creates and updates its tables
   itself when it starts.
-- **A storage directory.** It holds the files of your packages. Repsy stores them on the local file system; there is no
-  other storage backend.
+- **A storage directory.** It holds the files of your packages. Repsy stores them on the local file system by default.
+  It can also keep them, encrypted, in Repsy Cloud, see
+  [Encrypted Repsy Cloud Storage](../administration/encrypted-cloud-storage/).
 - **A first administrator.** On the first start Repsy creates a user named `admin` and nine private repositories, one
   for each package type, named `maven`, `npm`, `pypi`, `docker`, `cargo`, `go`, `helm`, `nuget` and `ruby`.
 

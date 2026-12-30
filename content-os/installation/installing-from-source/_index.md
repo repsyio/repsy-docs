@@ -21,7 +21,7 @@ and described in detail.
 | JDK | **25** | The build only accepts Java 25, and Repsy runs on it. |
 | Apache Maven | 3.9.7 or newer | Builds the backend. |
 | Node.js | 24.x | Builds the web panel. The project declares that other major versions are not supported. |
-| pnpm | 12.5.1 | The package manager of the web panel. This is the version the project's own build uses. |
+| pnpm | 12.31.0 | The package manager of the web panel. This is the version the project's own build uses. |
 | A database | PostgreSQL 18, or the embedded H2 database | Nothing to install for H2. |
 
 The first frontend build downloads the OpenAPI generator from Maven Central, and both builds download their dependencies
@@ -105,7 +105,7 @@ export STORAGE_BASE_PATH=/var/lib/repsy/storage
 export ADMIN_INITIAL_PASSWORD=ChangeMe123
 export REPO_BASE_URL=https://repo.example.com
 export OS_APP_JWT_SECRET="$(openssl rand -base64 32)"
-java -jar app.jar
+java -XX:-UseBASE64Intrinsics -jar app.jar
 ```
 
 Or with PostgreSQL 18, where the database and the user `repsy` already exist and the user owns the database:
@@ -120,12 +120,15 @@ export STORAGE_BASE_PATH=/var/lib/repsy/storage
 export ADMIN_INITIAL_PASSWORD=ChangeMe123
 export REPO_BASE_URL=https://repo.example.com
 export OS_APP_JWT_SECRET="$(openssl rand -base64 32)"
-java -jar app.jar
+java -XX:-UseBASE64Intrinsics -jar app.jar
 ```
 
 Save the `OS_APP_JWT_SECRET` value somewhere and set the same one on every start, otherwise everybody has to sign in
 again after each restart. Repsy creates the directory of `STORAGE_BASE_PATH` and the folders for each package type in
 it itself.
+
+`-XX:-UseBASE64Intrinsics` works around a memory-safety bug of Java (CVE-2026-114938) on some x86-64 processors. The Docker
+image sets it too.
 
 ### Sign In
 

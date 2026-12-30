@@ -69,8 +69,8 @@ Repsy reads the name, the version, the platform, the dependencies and the Ruby r
 | Value of the key | For |
 | --- | --- |
 | `Basic <base64 of username:password-or-token>` | A user account or a deploy token. This is what the web UI shows. |
-| The deploy token itself | A deploy token. The shortest form. |
-| `Bearer <deploy token>` | A deploy token. |
+| The token itself | A deploy token or a personal access token. The shortest form. |
+| `Bearer <token>` | A deploy token or a personal access token. |
 
 A user password on its own, without `Basic` and the encoding, is refused.
 
@@ -124,6 +124,7 @@ A refused push changes nothing in the repository, and `gem push` exits with a no
 | `401`, `unAuthorized`: `The credentials are missing, invalid or expired, or they do not allow this action.` | The key is not accepted: a wrong password, an unknown user, a value that is a bare password, or a deploy token that is expired, revoked, **Read Only** or belongs to another repository. Repsy gives the same answer for a wrong password and an unknown user, so check the credential first. |
 | `404`, `unknownPath` | There is no Ruby repository with that name at that address: the name is misspelled, the repository is of another type, or `--host` is the address of the instance without the name of the repository. |
 | `409`, `gemVersionAlreadyExists`: `Gem version already exists.` | The version exists and **Package Override** of the repository is on **Deny**, or the version was [yanked](../yanking-gems/). See [Pushing a Version Again](#pushing-a-version-again). |
+| `403`, `versionPolicyViolated`: `The version does not follow the version policy of this repository.` | The **Version Policy** of the repository does not allow this version name, see [Version Policy](../../repositories/configuring-repository-settings/#version-policy). |
 | `400`, `invalidGemFile`: `Invalid gem file.` | The file is not a gem, or its `metadata.gz` is missing or is not a valid gemspec. |
 | `400`, `gemMetadataTooLarge` | The `metadata.gz` in the gem is larger than 10 MiB. |
 | `400`, `gemNameTooLong`, `gemVersionTooLong`, `gemPlatformTooLong`, `gemRequiredRubyVersionTooLong`, `gemDependencyNameTooLong`, `gemDependencyRequirementsTooLong` | A value of the gemspec is over the limit: 255 characters for a name, 64 for a version, a platform and a Ruby requirement, 255 for the name and for the requirements of a dependency. |
@@ -168,7 +169,7 @@ gem install my_gem --clear-sources \
   --source https://<username>:<password-or-token>@{{% repo-url scheme="false" %}}/<repo-name>
 ```
 
-Then the dependencies of the gem have to be in the repository too. If they are on rubygems.org, use Bundler, which can take some gems from Repsy and the others from rubygems.org, see [Using Repsy with Bundler](../using-repsy-with-bundler/).
+Then the dependencies of the gem have to be in the repository too, or in one of its [upstreams](../../repositories/configuring-repository-settings/#proxies). If they are on rubygems.org, use Bundler, which can take some gems from Repsy and the others from rubygems.org, see [Using Repsy with Bundler](../using-repsy-with-bundler/).
 
 The other read commands work the same way with `--source`: `gem list --remote my_gem` lists the newest version, `gem list --remote --all my_gem` all versions, and `gem fetch my_gem -v 1.0.0` downloads the `.gem` file. A yanked version is in none of them.
 

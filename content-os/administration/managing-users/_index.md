@@ -28,8 +28,8 @@ read and write every repository, including the private ones.** Management needs 
 - deleting packages and versions,
 - creating, rotating and revoking deploy tokens,
 - managing users,
-- opening the **Users** and **Security** pages of the web UI. Both are hidden from a `USER`, and a `USER` who opens their
-  address is sent to the dashboard.
+- opening the **Users**, **Security**, **Single sign-on**, **Storage encryption** and **Audit log** pages of the web UI.
+  They are hidden from a `USER`, and a `USER` who opens their address is sent to the dashboard.
 
 A `USER` who calls a management operation from the web UI gets `403 Access Denied` and stays signed in.
 

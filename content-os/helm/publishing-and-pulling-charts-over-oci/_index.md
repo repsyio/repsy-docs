@@ -34,7 +34,7 @@ helm registry login {{% repo-url scheme="false" account="false" %}} \
   --password-stdin
 ```
 
-`--password-stdin` makes Helm read the password from the standard input, so it does not show up in your shell history or in the list of processes: pipe it in from a file or a secret. `helm registry login` takes the host of your instance, with the port if it has one, and no repository name. Repsy checks the credentials when you log in, so a wrong password fails here with `401 Unauthorized`. A **Read Only** deploy token logs in successfully and is refused later, when you push.
+`--password-stdin` makes Helm read the password from the standard input, so it does not show up in your shell history or in the list of processes: pipe it in from a file or a secret. `helm registry login` takes the host of your instance, with the port if it has one, and no repository name. Repsy checks the credentials when you log in, so a wrong password fails here with `401 Unauthorized`. A **Read Only** deploy token, or a token of another repository, logs in successfully and is refused later, at the first push or pull it cannot do.
 
 Helm keeps the login in its registry configuration file, and `helm push`, `helm pull` and `helm install` use it for this host until you run `helm registry logout <host>`.
 
@@ -50,6 +50,8 @@ Digest: sha256:b9dcc0249ae5b00b8b02ead42d58dfc7f7f809dd97702ae952c57d336a13bb19
 ```
 
 Give `helm push` the address of the repository, without the name of the chart. Helm adds the chart name and the version from `Chart.yaml` itself: the chart is stored as `my-chart` under the tag `0.1.0`. If you add the chart name to the address, the request goes to `<repo-name>/my-chart/my-chart` and Repsy answers `404` with `unknownPath`.
+
+When the chart is signed, `helm push` uploads its `.prov` file as well, and `helm pull --verify` checks it. The classic protocol does not serve `.prov` files.
 
 ### Verify the result in the web UI
 
@@ -123,7 +125,7 @@ The checks of the push and the `406` can be switched off with `HELM_OCI_STRICT_W
 | What you see | Cause |
 | --- | --- |
 | `http: server gave HTTP response to HTTPS client` | The instance serves plain HTTP. Add `--plain-http`, or serve the instance over HTTPS. |
-| `authenticating to "<host>": ... response status code 401: unauthorized: The credentials are missing, invalid or expired, or they do not allow this action.` | `helm registry login` with a wrong password, a revoked deploy token, or a token of another repository. An expired deploy token is named: `unauthorized: Deploy token expired.` |
+| `authenticating to "<host>": ... response status code 401: unauthorized: The credentials are missing, invalid or expired, or they do not allow this action.` | `helm registry login` with a wrong password or a revoked deploy token. An expired deploy token is named: `unauthorized: Deploy token expired.` |
 | `basic credential not found` | You have not logged in to this host, and the repository is private. Run `helm registry login`. |
 | `response status code 401: unauthorized: The credentials are missing, invalid or expired, or they do not allow this action.` | The credentials are known, but they cannot publish: the deploy token is **Read Only**, or it belongs to another repository. |
 | `response status code 409: denied: This chart version already exists in the repository.: chartAlreadyExists` | The version exists and **Package Override** is **Deny**. Publish a new version, or ask an administrator to allow overriding. |

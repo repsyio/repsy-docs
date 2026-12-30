@@ -75,6 +75,9 @@ Under **Repositories**, enter the repository name, choose the permission and cli
 choose another one in the repository's row; **Revoke** takes it away. A team has at most one permission on a
 repository. When the repository is deleted, the grant goes with it.
 
+To give a team the same permission on every repository, including the ones created later, use **All repositories** above
+the list. A grant on a single repository then only has an effect if it is higher.
+
 ### Delete a Team
 
 Click **Delete team** on the team's page and confirm. Its members and its permissions on repositories are removed with
@@ -108,6 +111,8 @@ a signed-in user or a personal access token with `repo:read`; every change needs
 | List the team's repositories | `GET /api/teams/<team-slug>/repos` |
 | Grant or change a permission | `PUT /api/teams/<team-slug>/repos/<repo-name>` with `permission` (`READ`, `WRITE` or `MANAGE`) |
 | Revoke a permission | `DELETE /api/teams/<team-slug>/repos/<repo-name>` |
+| Grant or change a permission on every repository | `PUT /api/teams/<team-slug>/all-repos` with `permission` (`READ`, `WRITE` or `MANAGE`) |
+| Revoke the permission on every repository | `DELETE /api/teams/<team-slug>/all-repos` |
 | The users of a repository and the source of their permission | `GET /api/repos/<repo-name>/users` (needs Manage on the repository) |
 
 The error codes are `teamExists` (`409`, the slug is taken), `teamNotFound`, `teamMemberNotFound` (the user is not a

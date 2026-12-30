@@ -22,7 +22,7 @@ Bun reads its registries from `bunfig.toml`, in the project or as `~/.bunfig.tom
 "@foo" = { url = "{{% repo-url %}}/<repo-name>/", token = "<deploy-token>" }
 ```
 
-To use the registry for every package, set `registry` in `[install]` instead, but keep in mind that Repsy does not proxy npmjs.org:
+To use the registry for every package, set `registry` in `[install]` instead, but keep in mind that the repository then needs npmjs.org as an upstream under [**Proxies**](../../repositories/configuring-repository-settings/#proxies) for the packages it does not hold:
 
 ```toml
 [install]

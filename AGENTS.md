@@ -131,6 +131,7 @@ Hugo v0.135.0 is used by CI. Download the theme once (see `README.md` for the ex
 
 `content/api-integration/api-reference/` (Repsy Cloud) and `content-os/api-integration/api-reference/` (Repsy Open
 Source) are rendered by `layouts/_default/api-reference.html` with Scalar and styled in `static/css/api-reference.css`.
+Their addresses are `/api/` and `/os/api/`, set by `url` in the front matter.
 
 - **Never edit an `openapi.yaml` there.** Both are generated from the panel specs. A release opens a pull request with new
   ones; a wrong or missing text is fixed in the panel spec of the product.

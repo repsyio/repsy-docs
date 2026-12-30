@@ -1,0 +1,53 @@
+{{- /*
+  The API reference (RPS-3003): a page of its own, without the sidebar and the scripts of the docs pages. Scalar
+  (static/js/scalar) renders openapi.yaml, which lies next to the page's _index.md and is generated: see AGENTS.md.
+  Files get their hash in the address, because browsers keep them for four hours.
+*/ -}}
+{{- $version := newScratch -}}
+{{- range slice "css/api-reference.css" "js/scalar/scalar.js" -}}
+  {{- $version.Set . (printf "%s?v=%s" (relURL .) (substr (sha256 (readFile (printf "static/%s" .))) 0 8)) -}}
+{{- end -}}
+{{- $spec := .Resources.Get "openapi.yaml" -}}
+{{- if not $spec }}{{ errorf "%s has no openapi.yaml" .File.Path }}{{ end -}}
+{{- $specURL := printf "%s?v=%s" $spec.RelPermalink (substr (sha256 $spec.Content) 0 8) -}}
+{{- $configuration := dict
+  "hideTestRequestButton" true
+  "hideClientButton" true
+  "withDefaultFonts" false
+  "telemetry" false
+  "forceDarkModeState" "dark"
+  "hideDarkModeToggle" true
+  "authentication" (dict "preferredSecurityScheme" "personalAccessToken")
+  "defaultHttpClient" (dict "targetKey" "shell" "clientKey" "curl")
+  "layout" "modern" -}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ partial "page-title.html" . }}</title>
+  {{ partial "meta.html" . }}
+  <link rel="canonical" href="{{ .Permalink }}">
+  {{ partial "favicon.html" . }}
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ $version.Get "css/api-reference.css" }}">
+</head>
+<body class="repsy-api">
+  <header class="repsy-bar">
+    <a class="brand" href="{{ .RelPermalink }}"><img src="{{ "images/logo.svg" | relURL }}" alt="Repsy"><b>API</b></a>
+    <span class="beta">Beta</span>
+    {{- /* Like the product switcher of the sidebar: only when more than one product is built, so not in production yet. */ -}}
+    {{- if gt (len .AllTranslations) 1 }}
+    <nav class="product" aria-label="Product">
+      {{- range .AllTranslations }}
+      <a href="{{ .RelPermalink }}"{{ if eq .Site.Params.product $.Site.Params.product }} aria-current="page"{{ end }}>{{ .Site.Params.shortName }}</a>
+      {{- end }}
+    </nav>
+    {{- end }}
+    <a class="back" href="{{ .Site.Home.RelPermalink }}">Docs</a>
+  </header>
+  <noscript>This page needs JavaScript. The reference is also available as an <a href="{{ $specURL }}">OpenAPI document</a>.</noscript>
+  <script id="api-reference" data-url="{{ $specURL }}" data-configuration="{{ $configuration | jsonify }}"></script>
+  <script src="{{ $version.Get "js/scalar/scalar.js" }}"></script>
+</body>
+</html>

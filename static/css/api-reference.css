@@ -1,0 +1,72 @@
+/* The API reference (layouts/_default/api-reference.html): Repsy's palette and font, the top bar, and Scalar's parts. */
+:root { --scalar-custom-header-height: 60px; color-scheme: dark; }
+body { margin: 0; background: #07080a; }
+.repsy-bar {
+  position: sticky; top: 0; z-index: 100; box-sizing: border-box; height: 60px; padding: 0 24px;
+  display: flex; align-items: center; gap: 24px; font: 500 14px "Comfortaa", sans-serif;
+  background: #07080a; border-bottom: 1px solid #1c1d1e;
+}
+.repsy-bar a { color: #9fa0a0; text-decoration: none; white-space: nowrap; }
+.repsy-bar a:hover { color: #fdfdfd; }
+/* The wordmark ends 7.3/35 above the bottom of logo.svg: "API" moves up by that to share its baseline. */
+.repsy-bar .brand { --logo: 26px; display: flex; align-items: baseline; gap: 8px; }
+.repsy-bar .brand img { height: var(--logo); }
+.repsy-bar .brand b { position: relative; top: calc(var(--logo) * -7.3 / 35); color: #ff69b4; font: 400 calc(var(--logo) * .73)/1 "Comfortaa", sans-serif; }
+.repsy-bar .beta {
+  margin-left: -12px; padding: 0 9px; border-radius: 20px; background: #331524; color: #ff87c3;
+  font-size: 12px; line-height: 20px;
+}
+.repsy-bar .product { display: flex; gap: 2px; padding: 3px; border: 1px solid #2a2b2c; border-radius: 20px; background: #101112; }
+.repsy-bar .product a { min-width: 34px; padding: 0 12px; border-radius: 20px; line-height: 26px; text-align: center; }
+.repsy-bar .product a[aria-current] { background: #ff69b4; color: #07080a; font-weight: 700; }
+.repsy-bar a:focus-visible { outline: 2px solid #ff69b4; outline-offset: 2px; }
+@media (max-width: 700px) {
+  .repsy-bar { gap: 12px; padding: 0 12px; }
+  .repsy-bar .brand { --logo: 20px; gap: 6px; }
+  .repsy-bar .beta { margin-left: -4px; }
+  .repsy-bar .product a { min-width: 24px; padding: 0 8px; }
+}
+.repsy-bar .back { margin-left: auto; }
+@media (max-width: 420px) {
+  .repsy-bar { gap: 8px; font-size: 13px; }
+  .repsy-bar .beta { padding: 0 6px; font-size: 11px; }
+  .repsy-bar .product a { padding: 0 6px; }
+}
+
+.dark-mode, .dark-mode .t-doc__sidebar {
+  --scalar-font: "Comfortaa", system-ui, sans-serif;
+  --scalar-background-1: #07080a; --scalar-background-2: #101112; --scalar-background-3: #1c1d1e;
+  --scalar-background-accent: #331524; --scalar-border-color: #2a2b2c;
+  --scalar-color-1: #fdfdfd; --scalar-color-2: #cfcfd0; --scalar-color-3: #9fa0a0; --scalar-color-accent: #ff69b4;
+  --scalar-color-green: #69ffb4; --scalar-color-red: #ed7688; --scalar-color-yellow: #ffe75c;
+  --scalar-color-blue: #5cdbff; --scalar-color-orange: #ffb86b; --scalar-color-purple: #ffa5d2;
+  --scalar-sidebar-background-1: #07080a; --scalar-sidebar-border-color: #1c1d1e;
+  --scalar-sidebar-color-1: #fdfdfd; --scalar-sidebar-color-2: #9fa0a0;
+  --scalar-sidebar-item-active-background: #331524; --scalar-sidebar-color-active: #ff87c3;
+  --scalar-sidebar-item-hover-background: #101112;
+  --scalar-sidebar-search-background: #101112; --scalar-sidebar-search-border-color: #39393b;
+}
+/* The reader's token has no place on a docs page, and the version badges say nothing yet. */
+.scalar-reference-intro-auth, .introduction-section .badge { display: none !important; }
+.scalar-app .section-header, .scalar-app .section-header * { word-break: normal !important; overflow-wrap: break-word; }
+/* The look of the web panel: rounded cards, pill badges, a pink active item. */
+.dark-mode { --scalar-radius: 10px; --scalar-radius-lg: 14px; --scalar-radius-xl: 18px; }
+.repsy-api, .repsy-api .dark-mode { --scalar-sidebar-width: 300px; }
+.repsy-api .sidebar-heading { border-radius: 10px; }
+.repsy-api .sidebar-heading-link-method .sidebar-heading-type { box-sizing: border-box; min-width: 44px; padding: 2px 6px; border-radius: 20px; text-align: center; background: color-mix(in srgb, currentColor 14%, transparent); }
+.repsy-api .sidebar-group-title { color: #ff69b4 !important; text-transform: none; font-size: 13px; }
+.repsy-api .section { border-top: 0 !important; }
+.repsy-api .section-container .section { margin: 20px auto; padding: 32px !important; border: 1px solid #1c1d1e; border-radius: 20px; background: #0b0c0e; }
+.repsy-api .scalar-card { border-radius: 14px; border-color: #39393b; }
+.repsy-api .scalar-card-header { background: #16171a; }
+.repsy-api .property-required { padding: 0 8px; border-radius: 20px; background: #331524; color: #ff87c3 !important; }
+.repsy-api .introduction-section { background: radial-gradient(700px 320px at 85% 0, #331524, transparent) #0b0c0e !important; }
+/* The sidebar footer holds only Scalar's credit; its licence is in static/js/scalar/LICENSE. */
+.repsy-api .darklight-reference { display: none !important; }
+.repsy-api noscript { display: block; padding: 24px; color: #cfcfd0; font: 400 16px "Comfortaa", sans-serif; }
+.repsy-api noscript a { color: #ff69b4; }
+/* Scalar's mobile header is as wide as the window, scroll bar included, which makes the page scroll sideways. */
+@media (max-width: 1000px) {
+  .repsy-api .references-layout { grid-template-columns: 100% !important; }
+  .repsy-api .references-mobile-header { width: 100% !important; }
+}

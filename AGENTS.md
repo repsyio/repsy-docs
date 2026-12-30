@@ -127,6 +127,16 @@ Hugo v0.135.0 is used by CI. Download the theme once (see `README.md` for the ex
   - The exact URL format of Repsy Open Source is not confirmed per protocol yet; do not invent one in the docs.
 - Follow `.editorconfig`: UTF-8, 2-space indentation, final newline. Line length is unrestricted in Markdown.
 
+### API reference
+
+`content/api-integration/api-reference/` (Repsy Cloud) and `content-os/api-integration/api-reference/` (Repsy Open
+Source) are rendered by `layouts/_default/api-reference.html` with Scalar and styled in `static/css/api-reference.css`.
+
+- **Never edit an `openapi.yaml` there.** Both are generated from the panel specs. A release opens a pull request with new
+  ones; a wrong or missing text is fixed in the panel spec of the product.
+- Scalar is `@scalar/api-reference` 1.28.34 (MIT), unmodified and served from `static/js/scalar/`. Keep its `LICENSE` next to
+  it. After an upgrade check the sidebar, a deep link to an operation and a phone width, because the CSS names Scalar's classes.
+
 ### Screenshots
 
 The panel screenshots of the Repsy Open Source pages are generated, not taken by hand. They live in

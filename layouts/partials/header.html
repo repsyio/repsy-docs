@@ -26,6 +26,9 @@
     <!-- Mobile dropdown -->
     <div class="mobile-nav-dropdown" id="mobileNavDropdown">
       <a href="{{ .Site.Home.RelPermalink }}">Home</a>
+      {{- with .Site.GetPage "/api-integration/api-reference" }}
+      <a href="{{ .RelPermalink }}">API</a>
+      {{- end }}
       <a href="https://blog.repsy.io/" target="_blank" rel="noopener noreferrer">Blog</a>
       <a href="https://repsy.io/contact" target="_blank" rel="noopener noreferrer">Contact</a>
       <a href="https://github.com/repsyio" target="_blank" rel="noopener">
@@ -37,6 +40,9 @@
     <!-- Navigation links -->
     <nav class="header-nav">
       <a href="{{ .Site.Home.RelPermalink }}">Home</a>
+      {{- with .Site.GetPage "/api-integration/api-reference" }}
+      <a href="{{ .RelPermalink }}">API</a>
+      {{- end }}
       <a href="https://blog.repsy.io/" target="_blank" rel="noopener noreferrer">Blog</a>
       <a href="https://repsy.io/contact" target="_blank" rel="noopener noreferrer">Contact</a>
       <a href="https://github.com/repsyio" target="_blank" rel="noopener">

@@ -30,6 +30,17 @@ changes, except that `POST /api/repos` takes an optional `owner`.
 A member without MFA of an organization that requires it gets `403 orgMfaRequired` on the organization's routes. A
 person who is not a member gets `404 orgNotFound`.
 
+### Personal Access Tokens Read More
+
+These routes took a login only and now also take a personal access token.
+
+| Scope | Route |
+| --- | --- |
+| `repo:read` | `GET /api/usage/daily` |
+| `repo:read` | `GET /api/orgs/<organization>`, `.../usage`, `.../usage/daily`. A token never gets the `billingEmail`. |
+| `repo:read` | `GET /api/orgs/<organization>/teams/<team-slug>`, `.../members`, `.../repos` |
+| `repo:manage` | `GET /api/orgs/<organization>/audit-events`, `.../audit-events/export`. Owners only, as before. |
+
 ### Webhook signing keys are no longer returned by list and get
 
 | Area | Route | Change |

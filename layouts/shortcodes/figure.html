@@ -37,7 +37,7 @@
 {{- $maxWidth := int (.Get "width" | default 800) -}}
 {{- $scratch := .Page.Scratch -}}
 {{- if not ($scratch.Get "figure-zoom-script") -}}
-  <script src="{{ "js/figure-zoom.js" | relURL }}" defer></script>
+  <script src="{{ partial "static-url.html" "js/figure-zoom.js" }}" defer></script>
   {{- $scratch.Set "figure-zoom-script" true -}}
 {{- end -}}
 <figure class="figure-shot{{ with .Get "class" }} {{ . }}{{ end }}" style="--figure-max-width: {{ $maxWidth }}px">

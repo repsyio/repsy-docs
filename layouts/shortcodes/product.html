@@ -35,7 +35,7 @@
   {{- else -}}
     {{- $display := cond (strings.Contains $markdown "\n") "block" "inline" -}}
     {{- /* Swap the HTML of nested figures for text tokens, each in a paragraph of its own. */ -}}
-    {{- $figures := findRE `(?s)(?:<script src="[^"]*figure-zoom\.js" defer></script>)?<figure\b.*?</figure>` $markdown -}}
+    {{- $figures := findRE `(?s)(?:<script src="[^"]*figure-zoom\.js[^"]*" defer></script>)?<figure\b.*?</figure>` $markdown -}}
     {{- range $i, $html := $figures -}}
       {{- $markdown = replace $markdown $html (printf "\n\nREPSYPRODUCTFIGURE%dEND\n\n" $i) 1 -}}
     {{- end -}}

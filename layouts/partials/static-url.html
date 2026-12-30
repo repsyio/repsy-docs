@@ -1,0 +1,6 @@
+{{- /*
+  The URL of a file of static/ with a hash of its content, `/css/theme-repsy.css?v=1a2b3c4d`. Browsers keep
+  static files for four hours but always ask for the page, so without the hash a returning reader sees a new
+  page with the old stylesheet. Use: {{ partial "static-url.html" "css/theme-repsy.css" }}
+*/ -}}
+{{- printf "%s?v=%s" (relURL .) (substr (readFile (printf "static/%s" .) | sha256) 0 8) | safeURL -}}

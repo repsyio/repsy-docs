@@ -7,13 +7,13 @@
     var baseurl = "{{ .Site.Home.RelPermalink }}";
   </script>
   <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
-  <script src="{{ "js/lunr.min.js" | relURL }}"></script>
-  <script src="{{ "js/auto-complete.js" | relURL }}"></script>
-  <script src="{{ "js/search.js" | relURL }}"></script>
-  <script src="{{ "js/learn.js" | relURL }}"></script>
-  <script src="{{ "js/clipboard.min.js" | relURL }}"></script>
+  <script src="{{ partial "static-url.html" "js/lunr.min.js" }}"></script>
+  <script src="{{ partial "static-url.html" "js/auto-complete.js" }}"></script>
+  <script src="{{ partial "static-url.html" "js/search.js" }}"></script>
+  <script src="{{ partial "static-url.html" "js/learn.js" }}"></script>
+  <script src="{{ partial "static-url.html" "js/clipboard.min.js" }}"></script>
   {{- if gt (len .Sites) 1 }}
-  <script src="{{ "js/product.js" | relURL }}" defer></script>
+  <script src="{{ partial "static-url.html" "js/product.js" }}" defer></script>
   {{- end }}
 </head>
 <body>

@@ -1,12 +1,8 @@
 {{- /*
   The API reference (RPS-3003): a page of its own, without the sidebar and the scripts of the docs pages. Scalar
   (static/js/scalar) renders openapi.yaml, which lies next to the page's _index.md and is generated: see AGENTS.md.
-  Files get their hash in the address, because browsers keep them for four hours.
+  Files get their hash in the address, see layouts/partials/static-url.html.
 */ -}}
-{{- $version := newScratch -}}
-{{- range slice "css/api-reference.css" "js/scalar/scalar.js" -}}
-  {{- $version.Set . (printf "%s?v=%s" (relURL .) (substr (sha256 (readFile (printf "static/%s" .))) 0 8)) -}}
-{{- end -}}
 {{- $spec := .Resources.Get "openapi.yaml" -}}
 {{- if not $spec }}{{ errorf "%s has no openapi.yaml" .File.Path }}{{ end -}}
 {{- $specURL := printf "%s?v=%s" $spec.RelPermalink (substr (sha256 $spec.Content) 0 8) -}}
@@ -30,8 +26,8 @@
   <link rel="canonical" href="{{ .Permalink }}">
   {{ partial "favicon.html" . }}
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ $version.Get "css/api-reference.css" }}">
-  <link rel="preload" as="script" href="{{ $version.Get "js/scalar/scalar.js" }}">
+  <link rel="stylesheet" href="{{ partial "static-url.html" "css/api-reference.css" }}">
+  <link rel="preload" as="script" href="{{ partial "static-url.html" "js/scalar/scalar.js" }}">
 </head>
 <body class="repsy-api">
   <header class="repsy-bar">
@@ -53,7 +49,7 @@
   <script>
     addEventListener('load', () => setTimeout(() => {
       const script = document.createElement('script');
-      script.src = {{ $version.Get "js/scalar/scalar.js" }};
+      script.src = {{ partial "static-url.html" "js/scalar/scalar.js" | string }};
       document.body.append(script);
     }, 100));
   </script>

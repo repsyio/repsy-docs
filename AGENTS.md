@@ -13,7 +13,9 @@ and the upstream `hugo-theme-learn` 2.5.0 theme.
 - `shared/` — pages that are identical for both products; mounted into both sites, so a page here appears
   in Cloud and in Open Source. Where the products differ, the text goes into `{{< product >}}` blocks.
 - `layouts/` — site-level layout, partial and shortcode overrides.
-- `static/` — images, CSS, JS and mermaid assets.
+- `static/` — images, CSS, JS and mermaid assets. Templates link to a CSS or JS file
+  with `{{ partial "static-url.html" "css/theme-repsy.css" }}`, which adds a hash of the content: browsers keep static files for
+  four hours, so without it a returning reader gets a new page with the old stylesheet.
 - `files/` — files served as-is alongside the docs (e.g. webhook samples).
 - `archetypes/` — templates for `hugo new` (`chapter.md` for a section index, `default.md` for a page).
 - `themes/hugo-theme-learn` — **not committed** (git-ignored). Never edit or commit it; site customisation

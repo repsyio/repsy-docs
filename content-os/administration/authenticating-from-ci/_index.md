@@ -145,7 +145,8 @@ Retry-After: 59
 
 `Retry-After` holds the seconds left in the window. Docker and Helm clients get the OCI error `TOOMANYREQUESTS` instead,
 and no client is sent a challenge with the `429`, so none of them asks for credentials again in a loop. Fix the
-credentials in the job and wait for the time in `Retry-After`.
+credentials in the job and wait for the time in `Retry-After`. Maven and npm try again by themselves before they fail; most other
+clients show the error at once.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |

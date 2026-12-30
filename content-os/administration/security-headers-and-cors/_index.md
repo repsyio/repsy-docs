@@ -30,19 +30,22 @@ connect-src 'self' <allowed origins>;
 object-src 'none';
 base-uri 'self';
 frame-ancestors 'none';
-form-action 'self';
+form-action 'self' http://127.0.0.1:*;
 ```
 
 Repsy sends it as one line. `<allowed origins>` stands for the origins you list in `APP_ALLOWED_ORIGINS`, see
 [Cross-origin requests](#cross-origin-requests-cors).
 
-Two things in the policy are worth knowing:
+Three things in the policy are worth knowing:
 
 - **No external hosts.** The policy allows the origin of the web UI itself and nothing else, apart from the
   origins you list in `APP_ALLOWED_ORIGINS` for `connect-src`. The web UI makes no request to a third-party host: it
   loads no analytics, tag manager, stylesheet, font or avatar image from another origin, so it also works without
   internet access.
 - **`frame-ancestors 'none'`.** No other site can show the web UI in a frame or an `<iframe>`.
+- **`http://127.0.0.1:*` in `form-action`.** When you sign in to the `rp` CLI with the browser, the web UI hands the new token
+  to the CLI on your own machine. Keep this source in a policy of your own, or the page can only offer the token for
+  copying. A policy cannot name the IPv6 address `[::1]`, so a CLI that listens there always needs the copy.
 
 ### Settings
 
@@ -56,7 +59,7 @@ Two things in the policy are worth knowing:
 you need, and pass the result as one line. For example, to let a portal at `https://portal.example.com` embed the web UI:
 
 ```bash
--e APP_CSP_POLICY="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors https://portal.example.com; form-action 'self'"
+-e APP_CSP_POLICY="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors https://portal.example.com; form-action 'self' http://127.0.0.1:*"
 ```
 
 A custom policy does not add `APP_ALLOWED_ORIGINS` to `connect-src` for you. If you use both settings, put the origins

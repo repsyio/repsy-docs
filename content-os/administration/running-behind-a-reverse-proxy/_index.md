@@ -53,7 +53,7 @@ in responses:
   URL to continue the upload at. Both are built from the request. Without the headers, a client reaching Repsy through
   `https://repo.example.com` is sent to `http://repo.example.com/v2/token`, and `docker login` fails.
 - **PyPI** builds the links of its simple index the same way.
-- **npm** builds its tarball addresses the same way, unless `REPO_BASE_URL` is set, in which case that value wins.
+- **npm** builds its tarball addresses the same way, unless `REPO_BASE_URL` is set, in which case that value wins. This also holds for versions published earlier, so a change needs no migration. Set it when your proxy strips a path prefix.
 - **NuGet** builds the addresses of its service index, registration and search results the same way, unless `REPO_BASE_URL` is set, in which case that value wins. `dotnet` follows these addresses, so set it when your proxy strips a path prefix or cannot send the headers.
 - **The failed-login limit** counts failed logins per client address, which behind a proxy is the address the proxy puts
   in `X-Forwarded-For`. See [Authenticating from CI](../authenticating-from-ci/).

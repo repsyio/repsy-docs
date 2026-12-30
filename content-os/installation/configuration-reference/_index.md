@@ -16,7 +16,7 @@ verified, and say why.
 | --- | --- |
 | `docker run` | `-e NAME=value` |
 | Docker Compose | `NAME: value` under `environment:` of the `repsy` service. Put a value that YAML could read as something else, such as `true` or `300`, in quotes. |
-| From source | `export NAME=value` before `java -jar app.jar` |
+| From source | `export NAME=value` before `java -XX:-UseBASE64Intrinsics -jar app.jar` |
 
 Repsy reads its settings when it starts, so restart it after every change.
 
@@ -41,7 +41,7 @@ and can be used once. A session ends at the latest 24 hours after the sign-in. T
 configured. Changing the password or the username of an account invalidates its older refresh tokens. It also ends the
 sessions of the package managers: the Docker token, the npm login token and the Cargo token of that account. Their
 lifetimes are 30 minutes for Docker and Cargo and 90 days for npm; after a change the next request that uses one answers
-`401` with `sessionExpired`. Deploy tokens are not affected.
+`401` with `sessionExpired`. Deploy tokens and personal access tokens are not affected.
 
 ## Database
 
@@ -65,7 +65,7 @@ or a version, Repsy first moves its files into a `trash` directory inside the di
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `STORAGE_BASE_PATH` | `/app/data/storage` in the Docker image. From source, the `.repsy` directory of the home directory of the user who runs Repsy | The directory for package files. **In the Docker image, mount a volume on `/app/data`**: the default lies inside it, and the files survive a new container. Images up to `26.08.4` stored the files in `/home/appuser/.repsy`, inside the container. When the variable has the image default, `/app/data/storage` is empty and `/home/appuser/.repsy` holds files, the image keeps using `/home/appuser/.repsy` and logs a `WARN`, see [Upgrading Repsy Open Source](../../administration/upgrading-repsy-open-source/). |
+| `STORAGE_BASE_PATH` | `/app/data/storage` in the Docker image. From source, the `.repsy` directory of the home directory of the user who runs Repsy | The directory for package files. **In the Docker image, mount a volume on `/app/data`**: the default lies inside it, and the files survive a new container. Images up to `26.08.5` stored the files in `/home/appuser/.repsy`, inside the container. When the variable has the image default, `/app/data/storage` is empty and `/home/appuser/.repsy` holds files, the image keeps using `/home/appuser/.repsy` and logs a `WARN`, see [Upgrading Repsy Open Source](../../administration/upgrading-repsy-open-source/). |
 | `TRASH_RETENTION` | `P7D` (seven days) | How long deleted items stay in the trash before they are removed for good. The minimum is `P1D`: a shorter value stops Repsy from starting. Raise it to be able to recover deleted items for longer. |
 | `TRASH_CLEANUP_ENABLED` | `true` | Runs the job that empties the trash. Set it to `false` to keep the trash for ever. The first run after an upgrade removes all trash that is older than `TRASH_RETENTION` and cannot be undone. |
 | `TRASH_CLEANUP_INTERVAL` | `PT24H` | How often the trash is emptied. |
@@ -89,9 +89,21 @@ needs the `repsy-s3` image, which carries the Repsy Cloud storage plugin.
 | `STORAGE_ENCRYPT_KEY_FILE` | `${STORAGE_BASE_PATH}/keys/storage-master-key.txt` | Where a master key generated in the web UI is kept, on the local disk only. Repsy does not start when its group or others may read it. |
 | `STORAGE_ENCRYPT_KEY_PREVIOUS` | empty | Rotates a master key from `STORAGE_ENCRYPT_KEY`: the new key in `STORAGE_ENCRYPT_KEY`, the current one here, then restart. Remove it afterwards. |
 | `STORAGE_MIGRATION_TARGET` | empty | `repsy-cloud` prepares an existing instance for [migrating](../../administration/encrypted-cloud-storage/migrating-an-existing-installation/) to encrypted storage while it keeps serving from `STORAGE_BACKEND`. |
+| `REPSY_EXT_DIR` | `/app/ext` | The directory of the storage plugins in the Docker image. Only its start script reads it. |
 
 The `REPSY_BACKUP_*` settings of the encrypted database backup are listed in
 [Backing Up and Restoring the Database](../../administration/encrypted-cloud-storage/backing-up-and-restoring-the-database/#settings).
+
+## Proxy Repositories
+
+Settings of the [proxies](../../repositories/configuring-repository-settings/#proxies) of a repository, which fetch missing
+packages from upstream registries.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PROXY_ENCRYPT_KEY` | empty | Encrypts the passwords of private upstreams in the database: base64 of at least 16 random bytes, for example from `openssl rand -base64 32`. While it is unset, an upstream with a password cannot be saved (`proxyEncryptKeyNotConfigured`). Back it up: without it the stored passwords cannot be read and have to be entered again. |
+| `PROXY_ALLOWED_HOSTS` | empty | Comma-separated hosts that an upstream may have on a private or loopback address, such as another registry in your own network. Every other upstream needs a public address, otherwise it is refused with `outboundUrlNotAllowed`. |
+| `PROXY_METADATA_TTL` | `PT15M` | How long cached documents that can change, such as `maven-metadata.xml`, the tag of a Docker image or the package document of an npm package, are served before the upstream is asked again. |
 
 ## Background Jobs
 
@@ -109,6 +121,12 @@ Repsy runs a few maintenance jobs. The defaults suit most installations.
 | `DOCKER_MANIFEST_LAYOUT_REPAIR_ENABLED` | `true` | After an upgrade from a release that stored Docker manifests under the name of their tag, renames the stored manifest files to their digest and records the `sha512` digest. Until a manifest has been renamed, it is served under its old name, so switching the job off only delays the clean-up. |
 | `DOCKER_MANIFEST_LAYOUT_REPAIR_INITIAL_DELAY` | `PT10M` | How long after the start the first repair pass runs. |
 | `DOCKER_MANIFEST_LAYOUT_REPAIR_INTERVAL` | `PT24H` | How often the repair pass runs again. |
+| `RETENTION_ENABLED` | `true` | Runs the [retention policies](../../getting-started/retention-policies/) of the repositories. With `false`, no policy runs, not even with **Run now**. |
+| `RETENTION_INITIAL_DELAY` | `PT3M` | How long after the start Repsy first looks for policies that are due. |
+| `RETENTION_INTERVAL` | `PT1M` | How often Repsy looks for policies that are due. |
+| `RETENTION_BATCH_SIZE` | `20` | The most due policies that Repsy handles each time it looks. |
+| `RETENTION_MAX_DELETIONS_PER_RUN` | `500` | The most versions that one run of a policy deletes, oldest first. The next run goes on with the rest. |
+| `RETENTION_HISTORY_RETENTION` | `P90D` | How long the history of the runs is kept. |
 
 ## Network and Addresses
 
@@ -170,9 +188,12 @@ See [Authenticating from CI](../../administration/authenticating-from-ci/) for h
 | `BASIC_AUTH_CACHE_TTL_SECONDS` | `300` | How long a remembered check stays valid, in seconds. |
 | `BASIC_AUTH_CACHE_MAX_ENTRIES` | `10000` | How many remembered checks are kept. |
 | `AUTH_THROTTLE_ENABLED` | `true` | Limits the failed password checks of one client, so that a flood of wrong passwords cannot keep the server busy. A client over the limit gets the response `429 Too Many Requests` with a `Retry-After` header. Set it to `false` if you already limit failed logins in a reverse proxy. |
+| `AUTH_THROTTLE_MODE` | `enforce` | `enforce`, `observe` or `off`. In `observe` Repsy only logs and counts what it would refuse. `AUTH_THROTTLE_ENABLED=false` is the older spelling of `off`. |
 | `AUTH_THROTTLE_MAX_FAILURES` | `20` | How many failed checks a client may make in one window. Raise it if many users share one address, for example a company network. |
 | `AUTH_THROTTLE_WINDOW_SECONDS` | `60` | The length of the window in seconds. When it ends, the count starts again. |
 | `AUTH_THROTTLE_MAX_CLIENTS` | `10000` | How many clients Repsy tracks at once. The least recently seen client is dropped first. |
+| `AUTH_THROTTLE_BAN_SECONDS` | `3600` | How long a client that keeps guessing is refused outright, in seconds. `0` turns this ban off. |
+| `AUTH_THROTTLE_BAN_AFTER_BLOCKED_WINDOWS` | `3` | In how many windows in a row a client must use up its failed checks before it is banned. |
 | `PROBE_THROTTLE_MODE` | `enforce` | `enforce`, `observe` or `off`. Bans a client that sends probes, such as path traversals or requests for `.env`. A banned client gets `429 Too Many Requests` with a `Retry-After` header on every path. In `observe` Repsy only logs and counts what it would refuse, which is the way to try the feature on real traffic first. `off` switches it off. |
 | `PROBE_THROTTLE_MAX_STRIKES` | `10` | How many strikes ban a client within one window. Every probe weighs a number of strikes, see the table of signals in [Authenticating from CI](../../administration/authenticating-from-ci/#the-probe-ban). |
 | `PROBE_THROTTLE_WINDOW_SECONDS` | `60` | The length of the strike window in seconds. |
@@ -184,8 +205,8 @@ See [Authenticating from CI](../../administration/authenticating-from-ci/) for h
 | `PROBE_THROTTLE_SIGNALS_<FAMILY>_API_PORT_ONLY` | see the table | `true` looks for that kind of probe only on the web UI and API port, `false` on the package ports too. |
 
 The numeric `AUTH_THROTTLE_` and `PROBE_THROTTLE_` values and the two numeric cache values must be positive unless the
-feature is disabled; otherwise Repsy does not start. The probe ban and the failed-login limit tell a client apart by its
-address. Behind a reverse proxy this is the address the proxy
+feature is disabled, except `AUTH_THROTTLE_BAN_SECONDS`, which may be `0`; otherwise Repsy does not start. The probe ban
+and the failed-login limit tell a client apart by its address. Behind a reverse proxy this is the address the proxy
 passes in `X-Forwarded-For`, and an IPv6 client counts by its `/64` network. The proxy must be one that Repsy trusts,
 otherwise all clients look like one and share a count.
 
@@ -212,9 +233,20 @@ see [Running Behind a Reverse Proxy](../../administration/running-behind-a-rever
 | `RUBY_MAX_GEM_SIZE` | `500MB` | Ruby | The largest gem that `gem push` may send. |
 | `CARGO_MAX_CRATE_SIZE` | `100MB` | Cargo | The largest `.crate` file that `cargo publish` may send. |
 | `GO_MAX_MODULE_ZIP_SIZE` | `500MB` | Go | The largest module zip that may be published. The default `500MB` is 500 MiB (524,288,000 bytes) and equals the limit of the `go` tool for a module zip. A zip of 501,000,000 bytes is accepted, one of 525,000,000 bytes is refused with `413`. |
+| `NPM_MAX_PUBLISH_SIZE` | `500MB` | npm | The largest request of an `npm publish`. It carries the tarball in Base64, so it is about a third larger than the tarball. |
 
 Repsy copies an upload into a temporary file while it checks it, instead of holding it in memory. Keep the temporary
 directory of Java (`java.io.tmpdir`) on a disk that has room for the largest package you allow.
+
+## Maven Signatures
+
+These limits protect the server from abuse. An upload or a key over a limit is refused with the status `400`.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `MAVEN_PGP_MAX_PUBLIC_KEYS_PER_REPO` | `20` | How many armored public keys one repository can register (`pgpPublicKeyLimitReached`). |
+| `PENDING_SIGNATURE_MAX_PER_REPO` | `500` | How many signatures one repository can hold for files that have not arrived yet (`pendingSignatureLimitReached`). |
+| `PENDING_SIGNATURE_MAX_BYTES_PER_REPO` | `8388608` | How many bytes those held signatures can have in total (`pendingSignatureBytesLimitReached`). |
 
 ## Helm OCI
 
@@ -231,7 +263,7 @@ service, and [Reviewing Scan Results](../../repositories/reviewing-scan-results/
 
 ### What a Scan Covers
 
-A scan covers what a package **contains**, not what it declares. For Maven, npm and PyPI the scanner unpacks the stored file and runs Trivy's `rootfs` scan on it. That scan reads the packages that are installed or bundled in the file: the package's own metadata (`package/package.json` for npm, `PKG-INFO` or `*.dist-info` for PyPI), a `node_modules` directory, and nested jars. It does not read lock files and it does not look up the dependencies that a package declares.
+A scan covers what a package **contains**, not what it declares. For Maven, npm, PyPI and Helm the scanner unpacks the stored file and runs Trivy's `rootfs` scan on it. That scan reads the packages that are installed or bundled in the file: the package's own metadata (`package/package.json` for npm, `PKG-INFO` or `*.dist-info` for PyPI), a `node_modules` directory, and nested jars. It does not read lock files and it does not look up the dependencies that a package declares.
 
 | Format | What is scanned | What is not scanned |
 | --- | --- | --- |
@@ -239,6 +271,7 @@ A scan covers what a package **contains**, not what it declares. For Maven, npm 
 | Maven | The main file of the version (a jar, or a war, ear or rar, depending on the packaging), including the jars nested in it. | The dependencies that the POM declares. A jar without bundled dependencies is scanned as itself only. |
 | PyPI | The source distribution (`.tar.gz`) if the release has one, otherwise the first matching file, such as a wheel; the package's own metadata. | The dependencies that the package declares (`Requires-Dist`). |
 | Docker | The whole image, which the scanner pulls from Repsy by its reference. | |
+| Helm | The chart archive (`.tgz`): the packages bundled in it, if any. | The container images that the chart deploys, and misconfigurations in its templates. |
 
 A package that declares vulnerable dependencies without bundling them is therefore reported without findings. A clean scan does not mean that the dependencies of a package are free of vulnerabilities. A scan uses the vulnerability database that the scanner holds locally, and it only sees a version that was pushed while scanning was on for the repository, or that somebody scanned by hand. Its findings are frozen at the time of the scan and do not change when the database learns a new advisory. For `npm audit`, which also asks the database directly, see [Auditing an Installation](../../npm/managing-npm-packages/#auditing-an-installation).
 
@@ -302,6 +335,13 @@ the web UI. The connection itself is kept in the database.
 | `SSO_HTTP_ALLOWED_HOSTS` | empty | Comma-separated hosts of a test identity provider that Repsy may call over plain `http` and at a private or loopback address. Leave it empty in production: every call to the identity provider is then `https` to a public address. |
 | `SSO_SAML_METADATA_REFRESH_CRON` | `0 17 3 * * *` | When the identity provider of a SAML connection is read from its metadata URL, the schedule on which the URL is read again (Spring cron, six fields), so a new certificate of the identity provider is taken without an `ADMIN`. |
 
+## Connected Applications
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `CONNECTOR_ENABLED` | `false` | Turns on the page on which a user allows an application to connect to their account. While it is off, its routes answer `404`. |
+| `CONNECTOR_REDIRECT_URIS` | empty | Comma-separated redirect addresses of the applications that may ask, compared exactly. They must be `https`, or `http` on a loopback host. |
+
 ## Audit Log
 
 The [audit log](../../getting-started/audit-log/) is always on. These settings set how long its events are kept and how
@@ -320,6 +360,6 @@ the purge deletes them; that page also has a sizing note.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `LOGGING_LEVEL_ROOT` | `WARN` | The log level of the whole application: `ERROR`, `WARN`, `INFO`, `DEBUG` or `TRACE`. At `WARN`, the log holds only warnings and errors, and among them the password of a newly created or reset administrator. Use `INFO` to see the database migrations and the start of the server. Do not set `ERROR`, because that hides the generated password. This is the standard Spring Boot variable for the log level; it is not defined in Repsy's own configuration file. |
+| `LOGGING_LEVEL_ROOT` | `WARN` | The log level of the whole application: `ERROR`, `WARN`, `INFO`, `DEBUG` or `TRACE`. At `WARN`, the log holds warnings and errors, among them the password of a newly created or reset administrator, and the `INFO` lines of the database migrations and of the failed-login limit. Use `INFO` to see the start of the server. Do not set `ERROR`, because that hides the generated password. This is the standard Spring Boot variable for the log level; it is not defined in Repsy's own configuration file. |
 
 Repsy writes its log to the standard output. In Docker, read it with `docker logs`.

@@ -13,11 +13,11 @@ When the first user of an instance is created, Repsy creates a private PyPI repo
 {{< steps >}}
 ### Create a repository
 
-You need the `ADMIN` role to create repositories. Other users can use every repository, but they cannot create, rename, change or delete one.
+You need the `ADMIN` role to create repositories. Other users can use every repository. They can rename, change or delete one only when a [team](../../administration/managing-teams/) of theirs has the `MANAGE` permission on it.
 
 1. Sign in to the web UI of your instance and go to the **Repositories** tab.
 2. Click **Create Repository**.
-3. Select the type **PyPI**.
+3. Select the type **Pypi**. The web UI writes the type this way.
 4. Enter a **Name**. It can have up to 25 characters: letters, digits, `_` and `-`, and it cannot start with `-`. Some names are reserved for the web UI and are refused.
 5. Leave the visibility on **Private**, or switch it to **Public** if anyone should be able to install from the repository without credentials. You can change it later in the repository settings. Uploading always needs credentials, also in a public repository.
 6. Optionally add a description and click **Create**.
@@ -42,7 +42,7 @@ Open the repository in the web UI and click **Configure** to see a `.pypirc` sni
 - **A user account.** Use the username and the password you sign in to the web UI with.
 - **A deploy token.** Open **Settings** of the repository (the more options menu (⋮) of the repository in the **Repositories** tab), go to **Deploy Tokens**, click **Create Token**, fill in the form and copy the token when Repsy shows it. It is shown only once. A token belongs to one repository and can be **Read/Write** or **Read Only**. Put the token where the client asks for the password. Repsy checks only the token, so the username can be any non-empty value.
 
-Use a deploy token in CI jobs and whenever you give somebody access to one repository only. A **Read Only** token is enough to install, and publishing needs **Read/Write**. You need the `ADMIN` role to create deploy tokens. See [Creating a Deploy Token](../../getting-started/creating-a-deploy-token/).
+Use a deploy token in CI jobs and whenever you give somebody access to one repository only. A **Read Only** token is enough to install, and publishing needs **Read/Write**. You need the `ADMIN` role, or a team with the `MANAGE` permission on the repository, to create deploy tokens. See [Creating a Deploy Token](../../getting-started/creating-a-deploy-token/).
 {{< /steps >}}
 
 {{< figure src="os/pypi/publishing-a-pypi-package/configure-dialog.png" alt="The Pypi Configuration dialog with a .pypirc snippet and the command that stores the password with keyring." caption="The **Configure** dialog of a PyPI repository with the `.pypirc` snippet. Your instance shows its own address instead of the demo address `repsy.example.com`." >}}

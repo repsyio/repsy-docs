@@ -1,6 +1,6 @@
 /*
- * Repsy Cloud / Repsy Open Source product handling. Loaded only on sites that build more than one product
- * (never in production while Repsy Open Source is disabled). It has no dependencies and every browser API
+ * Repsy Cloud / Repsy Open Source product handling. Loaded only on sites that build more than one
+ * product. It has no dependencies and every browser API
  * that can fail (localStorage) is wrapped, so the docs work without it.
  *
  * - Stores the product of the page being read in localStorage ("cloud" or "os") on every page view

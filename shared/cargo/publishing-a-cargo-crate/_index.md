@@ -21,7 +21,7 @@ If this command is executed successfully, Cargo will generate a project director
 ### Configure your alternate registry
 
 You currently have a basic crate project. The only missing part is the registry configuration and authentication.
-Create or update `$HOME/.cargo/config.toml` in your project as follows:
+Create or update `$HOME/.cargo/config.toml` as follows:
 
 ```toml
 [registries.repsy]
@@ -37,7 +37,7 @@ This configuration defines your Repsy registry for Cargo operations.
 
 In order to successfully publish crates to your `cargo` registry, you must authenticate.
 
-{{< product "cloud" >}}You cannot use your repsy password. You should use a [Deploy Token](../../getting-started/creating-a-deploy-token/) or JWT.{{< /product >}}{{< product "os" >}}Cargo sends a single token, not a username and a password. Use a [deploy token](../../getting-started/creating-a-deploy-token/) with the **Read/Write** access type: the password of a user account does not work as the token.{{< /product >}}
+{{< product "cloud" >}}You cannot use your repsy password. You should use a [Deploy Token](../../getting-started/creating-a-deploy-token/) or JWT.{{< /product >}}{{< product "os" >}}Cargo sends a single token, not a username and a password. Use a [deploy token](../../getting-started/creating-a-deploy-token/) with the **Read/Write** access type, or a [personal access token](../../getting-started/personal-access-tokens/) with `repo:write`: the password of a user account does not work as the token.{{< /product >}}
 
 To authenticate, run:
 

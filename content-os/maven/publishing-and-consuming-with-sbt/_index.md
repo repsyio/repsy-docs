@@ -77,7 +77,7 @@ By default sbt does not replace a release. Before it uploads a file it asks Reps
 
 ### Publish a SNAPSHOT version
 
-Set a version that ends in `-SNAPSHOT`, for example `ThisBuild / version := "1.1.0-SNAPSHOT"`, and run `sbt publish` again. sbt publishes a SNAPSHOT under its literal file names (`demo_2.13-1.1.0-SNAPSHOT.jar`), not as timestamped builds, and a new publish replaces the stored files. That is not an override, so it works with **Package Override** set to **Deny**.
+Set a version that ends in `-SNAPSHOT`, for example `ThisBuild / version := "1.1.0-SNAPSHOT"`, and run `sbt publish` again. sbt 1 publishes a SNAPSHOT under its literal file names (`demo_2.13-1.1.0-SNAPSHOT.jar`), and a new publish replaces the stored files. sbt 2 publishes timestamped builds and a `maven-metadata.xml` in the directory of the version, as Maven does. Neither is an override, so both work with **Package Override** set to **Deny**.
 
 If the **Version Allowance** setting of the repository is **releases**, SNAPSHOT versions are refused, and **snapshots** refuses release versions.
 
@@ -95,13 +95,13 @@ libraryDependencies += "com.example" %% "demo" % "1.0.0"
 
 A private repository needs the credentials, and a public repository can be read without them. Then run `sbt update` or `sbt compile`.
 
-Repsy stores no `maven-metadata.xml` for a library that sbt published, because sbt sends none. It answers the file for the artifact from the versions it has registered, so a dynamic version such as `"com.example" %% "demo" % "latest.release"` resolves, see [Dynamic Versions and maven-metadata.xml](../dynamic-versions-and-maven-metadata/).
+Repsy stores no `maven-metadata.xml` for a library that sbt 1 published, because sbt 1 sends none. It answers the file for the artifact from the versions it has registered, so a dynamic version such as `"com.example" %% "demo" % "latest.release"` resolves, see [Dynamic Versions and maven-metadata.xml](../dynamic-versions-and-maven-metadata/).
 
 ### Verify the result in the web UI
 
 1. Sign in to the web UI and open the **Repositories** tab. Open your repository.
 2. Find your artifact in the list, with its group, its artifact ID (including the `_2.13` suffix) and its latest version, and open it to see its versions. A release and a SNAPSHOT version both show their POM.
-3. **Browse Files** shows the stored files. There is no `maven-metadata.xml` in them: it is generated when a client asks for it.
+3. **Browse Files** shows the stored files. For a library that sbt 1 published there is no `maven-metadata.xml` in them: it is generated when a client asks for it.
 {{< /steps >}}
 
 ### Troubleshooting

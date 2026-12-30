@@ -31,7 +31,7 @@ The address of a registry is the repository address of your instance, the name o
 ## Good to Know
 
 - A registry accepts scoped packages such as `@foo/bar` and unscoped ones.
-- Repsy Open Source does not proxy or mirror npmjs.org. A project that uses a Repsy registry as its only registry can only install what that registry holds. Route the scopes of your own packages to Repsy and leave everything else on npmjs.org.
+- A registry holds only what you publish, unless you add an upstream such as `https://registry.npmjs.org` under [**Proxies**](../repositories/configuring-repository-settings/#proxies). Repsy then fetches a package it does not hold from the upstream. `npm search` and `npm audit` never ask an upstream. Without one, route the scopes of your own packages to Repsy and leave everything else on npmjs.org.
 - Repsy does not support npm's web login. The classic login with a username and a password, and a deploy token in `.npmrc`, both work.
 - These pages were checked with npm 11, Yarn 1.22 and 4.18, pnpm 12.6 and Bun 1.3.
 

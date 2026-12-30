@@ -13,11 +13,12 @@ whichever way it reached Repsy: the web UI, a package client, the panel API, the
 or a scheduled task.
 
 {{< product "cloud" >}}
-Every account has an audit log, on every plan. Reading it needs a paid plan, see [Plans](#plans) below.
+Every account has an audit log, and it can be read on every plan.
 {{< /product >}}
 
 {{< product "os" >}}
-The instance has one audit log, and only administrators read it.
+The instance has one audit log. Administrators read all of it, and whoever manages a repository reads the events of that
+repository.
 {{< /product >}}
 
 {{% notice note %}}
@@ -44,7 +45,10 @@ Repsy Open Source records these as well:
 
 | Group | What is recorded | Action codes |
 | --- | --- | --- |
-| Teams | Creating, changing and deleting a [team](../../administration/managing-teams/), adding and removing a member, and granting, changing and revoking a team's permission on a repository (the permission before is in the details). | `team.create`, `team.update`, `team.delete`, `team.member-add`, `team.member-remove`, `team.repo-grant`, `team.repo-revoke` |
+| Teams | Creating, changing and deleting a [team](../../administration/managing-teams/), adding and removing a member, and granting, changing and revoking a team's permission on a repository or on all repositories (the permission before is in the details). | `team.create`, `team.update`, `team.delete`, `team.member-add`, `team.member-remove`, `team.repo-grant`, `team.repo-revoke`, `team.all-repos-grant`, `team.all-repos-revoke` |
+| Proxies | Adding, changing, reordering and removing an [upstream](../../repositories/configuring-repository-settings/#proxies) of a repository, and clearing its cache. | `proxy.create`, `proxy.update`, `proxy.reorder`, `proxy.delete`, `proxy-cache.clear` |
+| Storage encryption | Creating and rotating the master key, exporting and confirming the recovery file, replacing the key of a repository, and destroying a key. | `storage-key.create`, `storage-key.recovery-export`, `storage-key.recovery-confirm`, `storage-key.rotation-start`, `storage-key.rotation-cancel`, `storage-key.rotate`, `storage-key.rekey-start`, `storage-key.rekey-finish`, `storage-key.shred` |
+| Database backups and storage migration | Starting, finishing and restoring a database backup, and starting, stopping and finishing a storage migration. | `database-backup.start`, `database-backup.create`, `database-backup.restore`, `storage-migration.start`, `storage-migration.stop`, `storage-migration.finish` |
 | Single sign-on | Setting up, changing, switching off and removing the connection and its access rules, requiring SSO, linking a user, and suspending, reactivating and releasing users. An SSO sign-in is an `auth.login` with the `method` `oidc` or `saml`. See [Single Sign-On](../../administration/single-sign-on/#audit-log). | `sso.connection.create`, `sso.connection.update`, `sso.connection.delete`, `sso.connection.disable`, `sso.identity.link`, `sso.access-rule.create`, `sso.access-rule.update`, `sso.access-rule.delete`, `sso.enforcement.change`, `sso.member.suspend`, `sso.member.reactivate`, `sso.member.release` |
 {{< /product >}}
 
@@ -91,7 +95,7 @@ An AI agent that works through a connected application, such as the
 | `sourceIp` | The address of the client. {{< product "os" >}}Behind a reverse proxy, it is the client's address only when the proxy [forwards it](../../administration/running-behind-a-reverse-proxy/#forward-the-clients-address-scheme-and-host).{{< /product >}} |
 | `userAgent` | The `User-Agent` header of the client, cut to 200 characters. |
 | `action` | The action code, see [What Is Recorded](#what-is-recorded). |
-| `targetType`, `targetName` | What was acted on: `session`, `user`, `access-token`, `deploy-token`, `repo`, `key-store`, `public-key`, `retention-policy`, `cleanup-policy`, `package` or `package-version`{{< product "os" >}}, or `team`{{< /product >}}, and its name. |
+| `targetType`, `targetName` | What was acted on: `session`, `user`, `access-token`, `deploy-token`, `repo`, `key-store`, `public-key`, `retention-policy`, `cleanup-policy`, {{< product "cloud" >}}`package` or `package-version`{{< /product >}}{{< product "os" >}}`package`, `package-version`, `proxy`, `team`, `sso-connection`, `storage-master-key`, `storage-repo-key`, `database-backup` or `storage-migration`{{< /product >}}, and its name. |
 | `repoName` | The repository the target belongs to, if any. |
 | `outcome` | `SUCCESS`; `DENIED` (refused for want of a permission); or `FAILED` (a wrong or expired credential, or another failure). |
 | `details` | What changed, as a small JSON object: old and new values, counts, a reason. Never a secret. |
@@ -115,12 +119,13 @@ Over the panel API the account log answers a sign-in of the account or one of it
 {{< /product >}}
 
 {{< product "os" >}}
-Only administrators (the `ADMIN` role) read the audit log: **Audit log** in the sidebar shows the events of the whole
-instance, and the **Audit log** section of a repository's **Settings** shows the events of that repository. Users with
-the `USER` role see neither, and the panel API answers them `403` with the code `accessDenied`.
+Administrators (the `ADMIN` role) read the whole log: **Audit log** in the sidebar shows the events of the instance. The
+**Audit log** section of a repository's **Settings** shows the events of that repository, to administrators and to the
+members of a [team](../../administration/managing-teams/) with the `MANAGE` permission on it. Everybody else sees
+neither, and the panel API answers them `403` with the code `accessDenied`.
 
-Over the panel API the log answers a sign-in of an administrator, or a personal access token with the `repo:manage`
-scope whose owner is an administrator. See [Managing Users](../../administration/managing-users/) for the roles.
+Over the panel API the log answers a sign-in, or a personal access token with the `repo:manage` scope, of a user who may
+read it. See [Managing Users](../../administration/managing-users/) for the roles.
 {{< /product >}}
 
 ## Reading the Log in the Web UI
@@ -252,13 +257,6 @@ Events are kept for `AUDIT_RETENTION`, 365 days by default, and an hourly purge 
 {{< /product >}}
 
 {{< product "cloud" >}}
-## Plans
-
-Events are recorded on every plan. Reading them, in the web UI, through the panel API, with `rp audit` or with the MCP
-tool, needs a paid plan: on the Free plan the panel shows an upgrade card instead of the list, and the API answers `403`
-with the code `planUpgradeRequired`. The log of a repository follows the plan of the repository's owner. Upgrade and the
-events recorded before are there to read. See the [pricing page](https://repsy.io/pricing) for the plans.
-
 ## Deleted Accounts
 
 - When an account is purged after its deletion, its own audit log goes with it.

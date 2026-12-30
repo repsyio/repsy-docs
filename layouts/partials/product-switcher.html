@@ -1,8 +1,7 @@
 {{- /*
   Repsy Cloud / Repsy Open Source switcher: both products side by side, the current one filled. Products are Hugo
   languages, so every link points to the counterpart of the current page in the other product: the translation of the page, else the translation of the nearest parent
-  section, else the product's home page. Only rendered when more than one product is built (not in production,
-  where Repsy OS is disabled). Works without JavaScript.
+  section, else the product's home page. Only rendered when more than one product is built. Works without JavaScript.
 */ -}}
 {{- if gt (len .Sites) 1 -}}
 {{- $page := . -}}

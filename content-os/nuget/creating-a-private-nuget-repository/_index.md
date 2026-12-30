@@ -13,11 +13,11 @@ When the first user of an instance is created, Repsy creates a private NuGet rep
 {{< steps >}}
 ### Create a repository
 
-You need the `ADMIN` role to create repositories. Other users can use every repository, but they cannot create, rename, change or delete one.
+You need the `ADMIN` role to create repositories. Other users can use every repository. They can rename, change or delete one only when a [team](../../administration/managing-teams/) of theirs has the `MANAGE` permission on it.
 
 1. Sign in to the web UI of your instance and go to the **Repositories** tab.
 2. Click **Create Repository**.
-3. Select the type **NuGet**.
+3. Select the type **Nuget**. The web UI writes the type this way.
 4. Enter a **Name**. It can have up to 25 characters: letters, digits, `_` and `-`, and it cannot start with `-`. Some names are reserved for the web UI and are refused, see [Creating Your First Repository](../../getting-started/creating-your-first-repository/).
 5. Leave the visibility on **Private**, or switch it to **Public** if anyone should be able to restore packages from the repository without credentials. You can change it later in the repository settings. Pushing always needs credentials, also to a public repository.
 6. Optionally add a description and click **Create**.
@@ -41,13 +41,13 @@ The .NET tools authenticate with one of these:
 - **A user account.** Use the username and the password you sign in to the web UI with. They go into the `packageSourceCredentials` of your `NuGet.Config`.
 - **A deploy token.** Open **Settings** of the repository (the more options menu (⋮) of the repository in the **Repositories** tab), go to **Deploy Tokens**, click **Create Token**, fill in the form and copy the token when Repsy shows it. It is shown only once. A token belongs to one repository and can be **Read/Write** or **Read Only**. Put the token where the client asks for the password, or use it as the API key of `dotnet nuget push`. Repsy checks only the token, so the username can be any value.
 
-The API key of `dotnet nuget push` has to be a deploy token: Repsy does not accept an account password there. If you do not put credentials into a `NuGet.Config`, the deploy token is the only credential that works for pushing.
+The API key of `dotnet nuget push` has to be a token, a deploy token or a [personal access token](../../getting-started/personal-access-tokens/): Repsy does not accept an account password there.
 
-Use a deploy token in CI jobs and whenever you give somebody access to one repository only. A **Read Only** token is enough to restore packages, and pushing, unlisting and relisting need **Read/Write**. You need the `ADMIN` role to create deploy tokens. See [Creating a Deploy Token](../../getting-started/creating-a-deploy-token/).
+Use a deploy token in CI jobs and whenever you give somebody access to one repository only. A **Read Only** token is enough to restore packages, and pushing, unlisting and relisting need **Read/Write**. You need the `ADMIN` role, or a team with the `MANAGE` permission on the repository, to create deploy tokens. See [Creating a Deploy Token](../../getting-started/creating-a-deploy-token/).
 
 ### Check the repository settings
 
-Two settings in the **Settings** of the repository change what a push does, and an administrator can change them at any time:
+Two settings in the **Settings** of the repository change what a push does, and whoever manages the repository can change them at any time:
 
 - **Package Override** decides whether a version that already exists can be pushed again. It is **Allow** for a new repository.
 - **Version Allowance** decides which versions the repository takes: **all packages** (the default), only **pre-release** versions or only **stable** versions. A pre-release version is one with a label after a hyphen, such as `1.0.0-beta.1`.
@@ -60,7 +60,5 @@ See [Configuring Repository Settings](../../repositories/configuring-repository-
 The **Configure** button of a repository opens a dialog with the client configuration for the repository. Option A is a `NuGet.Config` with the source and the credentials, and the `dotnet` commands that push and install with it. Option B needs no configuration file: it names the service index with `--source` and passes a deploy token as `--api-key`.
 
 {{< figure src="os/nuget/publishing-a-nuget-package/configure-dialog.png" alt="The Configure dialog of a NuGet repository with the NuGet.Config snippets and the dotnet commands." caption="The **Configure** dialog shows the `NuGet.Config` snippets and the `dotnet` commands for the repository." >}}
-
-The install command in the dialog, `dotnet add package <PACKAGE_ID> --version <VERSION> --source repsy`, needs a change: the `--source` of `dotnet add package` takes a URL, not the name of a source. Leave `--source repsy` out, as [Installing a NuGet Package](../installing-a-nuget-package/) shows.
 
 You can now publish to and restore from your repository: see [Publishing a NuGet Package](../publishing-a-nuget-package/) and [Installing a NuGet Package](../installing-a-nuget-package/), or the tutorial [Publishing and Restoring NuGet Packages with the dotnet CLI](../publishing-and-restoring-nuget-packages-with-the-dotnet-cli/).

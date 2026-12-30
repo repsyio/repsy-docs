@@ -37,6 +37,8 @@ It hosts packages in these formats, all from one instance:
 
 4. **Storage on the local file system**  
    Packages are stored as files in a directory you choose. Mount a volume or a host directory there to keep them.
+   Repsy can also keep them, encrypted, in Repsy Cloud, see
+   [Encrypted Repsy Cloud Storage](../../administration/encrypted-cloud-storage/).
 
 5. **Users, roles and deploy tokens**  
    Administrators create the user accounts. A user has the `ADMIN` or the `USER` role. A
@@ -53,9 +55,19 @@ It hosts packages in these formats, all from one instance:
    configuration for each repository. See [Navigating the Web UI](../navigating-the-web-ui/).
 
 8. **Optional vulnerability scanning**  
-   Repsy can scan Maven, npm, PyPI and Docker packages for known vulnerabilities with a separate, Trivy-based scanner
-   service. Scanning is switched off by default and adds no requirement to a plain installation. See
+   Repsy can scan Maven, npm, PyPI, Docker and Helm packages for known vulnerabilities with a separate, Trivy-based
+   scanner service. Scanning is switched off by default and adds no requirement to a plain installation. See
    [Setting Up Vulnerability Scanning](../../administration/setting-up-vulnerability-scanning/).
+
+9. **Proxy repositories**  
+   A repository of any format can fetch packages it does not hold from upstream registries, such as Maven Central or
+   Docker Hub, and cache them. See
+   [Configuring Repository Settings](../../repositories/configuring-repository-settings/#proxies).
+
+10. **Teams and single sign-on**  
+    [Teams](../../administration/managing-teams/) let chosen users manage chosen repositories, and
+    [single sign-on](../../administration/single-sign-on/) lets users sign in through your identity provider with OIDC or
+    SAML.
 
 
 ## Good to Know

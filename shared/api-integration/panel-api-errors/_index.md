@@ -153,7 +153,11 @@ Content-Type: application/problem+json
 ```
 
 Repsy Open Source has no plans, so it has no quota errors. Every signed-in user can read and write every repository, so a
-`403` on the panel API means an administrator route.
+`403` on the panel API means one of these:
+
+- the route needs an administrator, or the right to manage the repository;
+- the personal access token lacks the scope;
+- [single sign-on](../../administration/single-sign-on/) does not allow the password (`ssoRequired`, `ssoAccountSuspended`).
 {{< /product >}}
 {{< product "cloud" >}}
 A signed-in user asks for a private repository of someone else (`404`, the same as for a repository that does not exist):

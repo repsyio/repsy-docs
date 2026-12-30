@@ -6,7 +6,7 @@ description = "Install Go modules with the go command: set GOPROXY, give credent
 
 This tutorial shows how to install Go modules from a Repsy Open Source Go repository with the `go` command: the `GOPROXY`, the credentials, the checksum database, how to use your modules next to public ones, HTTPS for a private repository and what to do when a download fails. It complements [Installing a Go Module from Registry](../installing-a-go-module/), which shows the same in short.
 
-The `go` command downloads modules through a module proxy, and a Go repository is one. It answers the requests of the `go` command for the list of versions of a module (`/@v/list`), its newest version (`/@latest`) and the `.info`, `.mod` and `.zip` file of a version. It serves the modules that you uploaded and nothing else: it does not fetch modules from other proxies, and it is no checksum database.
+The `go` command downloads modules through a module proxy, and a Go repository is one. It answers the requests of the `go` command for the list of versions of a module (`/@v/list`), its newest version (`/@latest`) and the `.info`, `.mod` and `.zip` file of a version. It serves the modules that you uploaded. It also serves modules from other proxies, such as proxy.golang.org, when you add them as upstreams in the repository settings, see [Proxies](../../repositories/configuring-repository-settings/#proxies). It is no checksum database.
 
 ### Prerequisites
 
@@ -107,11 +107,11 @@ example.com/hello v1.0.0 v1.1.0
 
 ### Using Your Modules Next to Public Ones
 
-A Go repository does not fetch anything from other proxies. What `go` does with a module that the repository does not have depends on the rest of the `GOPROXY` list:
+Without an upstream, a Go repository has only the modules that you uploaded. What `go` does with a module that neither the repository nor its upstreams have depends on the rest of the `GOPROXY` list:
 
 | `GOPROXY` | What happens to a module that is not in the repository |
 | --- | --- |
-| `{{% repo-url %}}/<repo-name>,off` | It is not found: `module lookup disabled by GOPROXY=off`, for a version that you named, for `@latest` and in a build. Use it when everything your project needs is in the repository, or when the build has to run without a network. |
+| `{{% repo-url %}}/<repo-name>,off` | It is not found: `module lookup disabled by GOPROXY=off`, for a version that you named, for `@latest` and in a build. Use it when everything your project needs is in the repository or its upstreams, or when the build has to run without a network. |
 | `{{% repo-url %}}/<repo-name>,https://proxy.golang.org,direct` | `go` asks the public proxy, and then the source of the module. |
 | `{{% repo-url %}}/<repo-name>\|https://proxy.golang.org,direct` | The same as the line above, and `go` also goes on after any other error of the repository, such as a `401`. |
 | `{{% repo-url %}}/<repo-name>,direct` | `go` fetches it from the source of the module, for example from its Git host. |
@@ -166,7 +166,7 @@ The error of the `go` command names the address it asked. Repeat the request wit
 | `refusing to pass credentials to insecure URL` | The credentials are in an `http://` address. Use `https://`, see [HTTPS for Private Repositories](#https-for-private-repositories). |
 | `x509: certificate signed by unknown authority` | The certificate of the instance is self-signed or of a company CA, and this machine does not trust it. |
 | `verifying module: ...: reading https://sum.golang.org/lookup/...: 404 Not Found` | The module path is not in `GONOSUMDB`. |
-| `module lookup disabled by GOPROXY=off` | The repository does not have the module or the version you named, or the `GOPROXY` names the wrong repository. Check the list with `curl` and check that the module path is spelled as it was published, capital letters included. |
+| `module lookup disabled by GOPROXY=off` | Neither the repository nor its upstreams have the module or the version you named, or the `GOPROXY` names the wrong repository. Check the list with `curl` and check that the module path is spelled as it was published, capital letters included. |
 | `unrecognized import path "example.com/hello": reading https://example.com/hello?go-get=1` | The `go` command tried the source of the module. Either `GOPRIVATE` or `GONOPROXY` covers the module path, or `GOPROXY` ends with `,direct` and the repository did not have that version. |
 | `SECURITY ERROR`, `This download does NOT match an earlier download recorded in go.sum` | The version was deleted and uploaded again with other content, or another repository serves other files for it. |
 | `zip for example.com/hello@v1.0.0 has unexpected file ...` | The zip that was uploaded holds files outside `<module-path>@<version>/`. A version cannot be replaced: build the zip again, see [Publishing a Go Module with curl](../publishing-a-go-module-with-curl/#build-the-module-zip), and publish it as a new version. |

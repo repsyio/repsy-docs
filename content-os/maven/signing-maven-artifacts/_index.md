@@ -33,7 +33,7 @@ With keyserver lookup on, a version shows **Signed** when anyone published a key
 Signature verification is performed on upload only. Proxied and downloaded artifacts are not verified.
 {{% /notice %}}
 
-Two settings of the repository change what is verified and where keys are looked up. Both are in the **PGP Signature Key Stores** section of the repository settings, which only administrators can open and which exists for Maven repositories only: open the more options menu (⋮) of the repository in the **Repositories** tab and click **Settings**.
+Two settings of the repository change what is verified and where keys are looked up. Both are in the **PGP Signature Key Stores** section of the repository settings, which only administrators, and the members of a [team](../../administration/managing-teams/) with the `MANAGE` permission on the repository, can open and which exists for Maven repositories only: open the more options menu (⋮) of the repository in the **Repositories** tab and click **Settings**.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -61,17 +61,17 @@ With **Verify every signature** off, Repsy holds nothing, and a `.pom.asc` that 
 
 Repsy can verify signatures made with a key that is on no key server (a company key, a CI key, a new key), and it must do so on an air-gapped instance. Register the public key on the repository. Registered keys are tried first and need no network access.
 
-{{% notice note %}}
-There is no form for this in the web UI at the moment: public keys can be registered only with a request to the panel API, which is in beta. The requests need an administrator account.
-{{% /notice %}}
-
 Export the public key of the key pair you sign with, as one ASCII-armored block:
 
 ```bash
 gpg --armor --export <key-id> > public-key.asc
 ```
 
-The block must contain exactly one key with its subkeys, and it can have 65,536 characters at most. A private key is refused. Sign in to get a token, then register the key (`<panel-url>` is the address of the web UI of your instance):
+The block must contain exactly one key with its subkeys, and it can have 65,536 characters at most. A private key is refused. A repository can have 20 registered keys by default (`MAVEN_PGP_MAX_PUBLIC_KEYS_PER_REPO`); one more is refused with `400` and the identifier `pgpPublicKeyLimitReached`.
+
+Paste the block into the text field of the **PGP Signature Key Stores** section of the repository settings and click **Add Public Key**. The key is then listed under **Registered public keys**, where the delete button next to it removes it.
+
+A script can register the key with a request to the panel API instead, which is in beta. The account has to manage the repository. Sign in to get a token, then send the key (`<panel-url>` is the address of the web UI of your instance):
 
 ```bash
 TOKEN=$(curl -s -X POST <panel-url>/api/auth/login \

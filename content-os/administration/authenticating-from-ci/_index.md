@@ -150,9 +150,12 @@ credentials in the job and wait for the time in `Retry-After`.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `AUTH_THROTTLE_ENABLED` | `true` | Turns the limit on. Set `false` if you already limit failed logins in your proxy. |
+| `AUTH_THROTTLE_MODE` | `enforce` | `enforce`, `observe` or `off`. In `observe` Repsy only logs and counts what it would refuse. `AUTH_THROTTLE_ENABLED=false` is the older spelling of `off`. |
 | `AUTH_THROTTLE_MAX_FAILURES` | `20` | Failed password checks a client may make per window. |
 | `AUTH_THROTTLE_WINDOW_SECONDS` | `60` | Length of the window. When it ends, the client starts with a clean count. |
 | `AUTH_THROTTLE_MAX_CLIENTS` | `10000` | How many clients are tracked at once. |
+| `AUTH_THROTTLE_BAN_SECONDS` | `3600` | How long a client that keeps guessing is refused outright, in seconds. `0` turns this ban off. |
+| `AUTH_THROTTLE_BAN_AFTER_BLOCKED_WINDOWS` | `3` | In how many windows in a row a client must use up its failed checks before it is banned. |
 
 How it counts:
 
@@ -172,6 +175,10 @@ deploy token, a valid bearer token and a password that Repsy remembers (see belo
 token is therefore not locked out by a neighbour that sends wrong passwords. A client that keeps guessing after it is
 blocked, at ten times the limit, loses the exception for remembered passwords too, until its window ends.
 
+A client that uses up its failed checks in three windows in a row is banned for an hour
+(`AUTH_THROTTLE_BAN_AFTER_BLOCKED_WINDOWS`, `AUTH_THROTTLE_BAN_SECONDS`): its password checks are refused, remembered
+passwords too, until the ban ends. The ban is held in memory, so a restart clears it.
+
 ### Common causes of a `429`
 
 - **A stale token in a CI job.** A job that keeps sending a rotated or revoked token, such as an old `NPM_TOKEN`, spends
@@ -181,10 +188,10 @@ blocked, at ten times the limit, loses the exception for remembered passwords to
   `AUTH_THROTTLE_MAX_FAILURES` if a shared address regularly reaches the limit.
 - **The proxy address is used as the client.** If Repsy does not trust your proxy, every request appears to come from
   the proxy, all clients share one count, and one client with wrong passwords can block everybody. Repsy logs the
-  blocked client once per window at `WARN`:
+  blocked client once per window at `INFO`, which is shown by default:
 
   ```text
-  Client 10.0.0.5 (network 10.0.0.5) made 20 failed password checks, refusing its password checks until its window ends
+  Client 10.0.0.5 (network 10.0.0.5) made 20 failed password checks (refusing its password checks until its window ends)
   ```
 
   If the address in that line is your proxy, see [Running Behind a Reverse Proxy](../running-behind-a-reverse-proxy/#forward-the-clients-address-scheme-and-host).
@@ -245,7 +252,8 @@ How it counts:
 
 Set `PROBE_THROTTLE_MODE` to `observe` to see what would happen without refusing anyone. Repsy then logs the clients it
 would ban and counts the requests it would have refused in the metric `repsy.security.probe_would_block`. The first probe
-of a client in a window is logged at `INFO` and a ban at `WARN`:
+of a client in a window and the ban are logged at `INFO`, which is not shown by default: set `LOGGING_LEVEL_IO_REPSY=INFO`
+to see them:
 
 ```text
 Client 203.0.113.7 (network 203.0.113.7) sent suspicious requests [TRAVERSAL, SECRET_PATH] reaching 10 strikes (would be banned if repsy.security.probe-throttle.mode were enforce)
@@ -257,7 +265,8 @@ Client 203.0.113.7 (network 203.0.113.7) sent suspicious requests [TRAVERSAL, SE
   `PROBE_THROTTLE_MODE=observe` for the test.
 - **Many users behind one address.** A company network or a shared egress address counts as one client, so one machine
   that runs a scanner or an infected tool gets everyone behind that address banned for an hour. Allowlist the egress
-  address if you trust it, find the machine from the `WARN` line in the log, or raise `PROBE_THROTTLE_MAX_STRIKES`.
+  address if you trust it, find the machine from the log line of the ban (set
+  `LOGGING_LEVEL_IO_REPSY=INFO` to see it), or raise `PROBE_THROTTLE_MAX_STRIKES`.
 - **The proxy address is used as the client.** If Repsy does not trust your proxy, every request appears to come from
   the proxy and one probe bans everybody. See
   [Running Behind a Reverse Proxy](../running-behind-a-reverse-proxy/#forward-the-clients-address-scheme-and-host).

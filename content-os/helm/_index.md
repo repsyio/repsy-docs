@@ -23,4 +23,6 @@ The address of a Helm repository is the address of your instance's repository po
 - [Managing Chart Versions](managing-chart-versions/): the rules Repsy applies to an upload, the Package Override setting, and deleting a version or a chart and what your clients see afterwards.
 - [Using Helm in CI](using-helm-in-ci/): deploy tokens and secrets in a pipeline that publishes or installs charts.
 
+A repository can also serve charts that it does not hold from an upstream repository, see [**Proxies**](../repositories/configuring-repository-settings/#proxies). This works for the classic protocol only: the OCI address never asks an upstream.
+
 To sign your client in with a token instead of your password, see [Personal Access Tokens](../getting-started/personal-access-tokens/). A personal access token reaches every repository you can reach, narrowed to the scopes you pick; a [deploy token](../getting-started/creating-a-deploy-token/) reaches one repository.

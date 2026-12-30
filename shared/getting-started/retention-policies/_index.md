@@ -44,7 +44,7 @@ versions whose size is known.
 
 ### Save and enable
 
-Click **Save**, then turn the **Enabled** toggle on. The first run starts within a minute; after that the policy runs
+Click {{< product "cloud" >}}**Save**{{< /product >}}{{< product "os" >}}**Save changes**{{< /product >}}, then turn the **Enabled** toggle on. The first run starts within a minute; after that the policy runs
 on its schedule. Saving a new schedule moves the next run to it.
 
 {{< /steps >}}
@@ -59,6 +59,10 @@ on its schedule. Saving a new schedule moves the next run to it.
 | Apply to packages matching | `.*` | A regular expression that the whole package name must match. Other packages are left alone. |
 | Never delete versions matching | empty | A regular expression; versions whose whole name matches are never deleted, for example `.*-lts\|1\.0\..*`. |
 | Delete prereleases only | off | When on, only prereleases (and Maven SNAPSHOT builds) are deleted. |
+
+{{< product "os" >}}
+The web UI offers the usual numbers and ages in a list. The panel API takes any value in the range.
+{{< /product >}}
 
 A version is deleted only when all of these hold:
 

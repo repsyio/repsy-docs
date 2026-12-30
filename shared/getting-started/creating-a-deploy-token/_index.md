@@ -30,8 +30,8 @@ repositories and for publishing.
 
 {{< product "os" >}}
 A token never deletes. It reads and, unless it is read-only, writes, but it can not manage, so it can not remove stored
-files: `npm unpublish`, deleting a Helm chart version and deleting a Docker manifest need the `ADMIN` role and refuse every
-deploy token with `401`. Hiding a version, for example with `npm deprecate` or `cargo yank`, is writing and works.
+files: `npm unpublish`, deleting a Helm chart version and deleting a Docker manifest need the right to manage the repository
+and refuse every deploy token with `401`. Hiding a version, for example with `npm deprecate` or `cargo yank`, is writing and works.
 
 You create a token in the **Create Deploy Token** dialog, which the **Create Token** button in the repository settings opens:
 
@@ -41,7 +41,7 @@ You create a token in the **Create Deploy Token** dialog, which the **Create Tok
 {{< steps >}}
 ### Create the token
 
-You need the `ADMIN` role. Only administrators can create, list, rotate or revoke deploy tokens.
+{{< product "cloud" >}}You need the `ADMIN` role. Only administrators can create, list, rotate or revoke deploy tokens.{{< /product >}}{{< product "os" >}}You need the `ADMIN` role, or a [team](../../administration/managing-teams/) with the `MANAGE` permission on the repository. A member of such a team opens the repository and clicks **Settings** there, because only administrators have the more options menu (⋮).{{< /product >}}
 
 1. Go to the **Repositories** tab.
 2. Open the more options menu (⋮) next to the repository.
@@ -112,7 +112,7 @@ repository, Repsy checks the pair as an account username and password instead.
 
 `<your-repsy-host>` stands for the host and port of your repository address, for example `localhost:9090`. See
 [Ports and Repository URLs](../ports-and-repository-urls/) for how the address is formed. The `--api-key` option of
-[`dotnet nuget push`](../../nuget/publishing-and-restoring-nuget-packages-with-the-dotnet-cli/#push-the-package) also takes a deploy token, but only a deploy token, never an account password.
+[`dotnet nuget push`](../../nuget/publishing-and-restoring-nuget-packages-with-the-dotnet-cli/#push-the-package) also takes a deploy token or a personal access token, but never an account password.
 {{< /product >}}
 
 {{< product "cloud" >}}Each package type's page shows the full client configuration.{{< /product >}}{{< product "os" >}}The **Configure** dialog of the repository shows the full client configuration.{{< /product >}} In CI, pass the token through a secret environment
@@ -121,7 +121,7 @@ variable instead of writing it into a file that you commit.
 
 ### Rotating and Revoking
 
-Both actions are in the **Actions** column of the **Deploy Tokens** table and need the `ADMIN` role.
+Both actions are in the **Actions** column of the **Deploy Tokens** table and need {{< product "cloud" >}}the `ADMIN` role{{< /product >}}{{< product "os" >}}the same permission as creating a token{{< /product >}}.
 
 {{< product "os" >}}
 {{< figure src="os/getting-started/creating-a-deploy-token/deploy-tokens-table.png" alt="The Deploy Tokens section of the repository settings with a Create Token button and a table of three tokens, each with its name, username, creation date, expiry date and permissions, and with three icons in the Actions column." caption="The **Deploy Tokens** section of the repository settings. The icons in the **Actions** column rotate a token, show its client configuration and delete it." >}}

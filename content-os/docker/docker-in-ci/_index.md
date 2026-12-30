@@ -65,7 +65,7 @@ crane digest "$IMAGE:$GITHUB_SHA"
 
 - **A tag that names the build** (a commit hash, a build number or a version) never has to move, so it works with every setting. Deploy by digest, or by that tag.
 - **A tag that moves**, such as `latest` or `main`, is overridden with every build. This needs the repository setting **Package Override** to be **Allow**, which is the default. With **Deny**, Repsy refuses to move an existing tag with `403`, and the job fails.
-- Every time a tag moves to a new image, the previous manifest stays stored and can be pulled by its digest, and its layers stay on disk. A repository that CI pushes to all day grows accordingly. An administrator can free the space in the web UI, see [Managing Docker Tags and Manifests](../managing-docker-tags-and-manifests/#clean-up-actions). Do it when no job is pushing.
+- Every time a tag moves to a new image, the previous manifest stays stored and can be pulled by its digest, and its layers stay on disk. A repository that CI pushes to all day grows accordingly. An administrator can enable the [**Container Registry Cleanup Policy**](../../repositories/configuring-repository-settings/#retention-policy), or free the space by hand in the web UI when no job is pushing, see [Managing Docker Tags and Manifests](../managing-docker-tags-and-manifests/#clean-up-actions).
 
 Layers that the repository already has are not uploaded again: the client asks first, and uploads only the missing ones, so a build that changes only the top layer uploads only that layer. This is per repository; Repsy does not share layers between repositories.
 
@@ -76,5 +76,6 @@ Layers that the repository already has are not uploaded again: the client asks f
 | `unauthorized: The credentials are missing, invalid or expired, or they do not allow this action.` at login | The secret is empty or wrong, or the token is revoked or rotated. An expired token is named: `unauthorized: Deploy token expired.` |
 | `unauthorized: The credentials are missing, invalid or expired, or they do not allow this action.` at push | The token is **Read Only**, or belongs to another repository. |
 | `denied: You cannot override a version.` at push | **Package Override** is **Deny** and the tag already points at another image. |
+| `denied: The version does not follow the version policy of this repository.` at push | The new tag does not follow the [**Version Policy**](../../repositories/configuring-repository-settings/#version-policy) of the repository. |
 | `toomanyrequests: Too many failed authentication attempts. Please try again later.` | Wrong credentials were sent too often from the address of the runner. By default Repsy refuses further password checks after 20 failures in 60 seconds. Fix the secret. A valid deploy token keeps working while the address is blocked. |
 | A certificate or `HTTP response to HTTPS client` error | The address is not served over HTTPS with a certificate that the runner trusts, see [Pushing and Pulling Images with Docker](../pushing-and-pulling-images-with-docker/#troubleshooting). |

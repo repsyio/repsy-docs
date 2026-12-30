@@ -10,7 +10,7 @@ This tutorial takes a small Rust crate from `cargo new` to a release in your Rep
 
 - A Cargo repository on your Repsy Open Source instance, see [Creating a Private Cargo Registry](../creating-a-private-cargo-registry/). The examples use the index address `sparse+{{% repo-url %}}/<repo-name>/`. There is no username in the address, and `https://<your-repsy-host>` stands for the address of the package protocol port of your instance, for example `http://localhost:9090` for a local start.
 - A recent Rust toolchain. Cargo needs to be version 1.74 or later to sign in to a private registry.
-- A [deploy token](../creating-a-private-cargo-registry/#get-your-token) of the repository. Publishing needs the **Read/Write** access type, and a **Read Only** token is enough to use crates. Cargo has no username: the token is the only credential.
+- A [deploy token](../creating-a-private-cargo-registry/#get-your-token) of the repository. Publishing needs the **Read/Write** access type, and a **Read Only** token is enough to use crates. A [personal access token](../../getting-started/personal-access-tokens/) works too, with `repo:write` to publish. Cargo has no username: the token is the only credential.
 
 {{% notice note %}}
 The token travels in the `Authorization` header of every request that needs it. Serve a shared instance over HTTPS. On plain HTTP, the token crosses the network unencrypted.
@@ -164,7 +164,7 @@ cargo build
 
 Some things to know:
 
-- **Dependencies of your crate.** Repsy stores the crates that you publish to it and does not fetch crates from other registries. A crate of yours may depend on crates.io crates and on crates from the same Repsy repository: Cargo records where each dependency comes from when you publish, and resolves each one from there. A dependency from your Repsy repository needs `registry = "repsy"` in the `Cargo.toml` of the crate that uses it, also inside the crate you publish.
+- **Dependencies of your crate.** Repsy stores the crates that you publish to it. It fetches crates from another registry only when you add that registry as an upstream, see [Proxies](../../repositories/configuring-repository-settings/#proxies). A crate of yours may depend on crates.io crates and on crates from the same Repsy repository: Cargo records where each dependency comes from when you publish, and resolves each one from there. A dependency from your Repsy repository needs `registry = "repsy"` in the `Cargo.toml` of the crate that uses it, also inside the crate you publish.
 - **Several registries.** Every registry has its own name, `[registries.<registry-name>]`, and its own token, so one project can use crates from several Repsy repositories.
 - **A public repository** can be used without signing in, and without the `[registry]` section.
 
@@ -200,7 +200,7 @@ The crates come sorted by name, so the pages of a search never repeat or skip a 
 cargo owner --list --registry repsy hello_repsy
 ```
 
-Repsy has no owners per crate. Who may publish is decided by the repository: a **Read/Write** deploy token of the repository can publish and yank every crate in it. `cargo owner --add` and `--remove` do not change that.
+Repsy has no owners per crate. Who may publish is decided by the repository: a **Read/Write** deploy token of the repository, or a personal access token with `repo:write`, can publish and yank every crate in it. `cargo owner --add` and `--remove` do not change that.
 
 ### Limits
 
@@ -212,10 +212,11 @@ Repsy refuses a `.crate` file larger than 100 MB with status `413`. An administr
 | --- | --- |
 | `no token found for repsy, please run cargo login --registry repsy` | Cargo has no token for the registry. Run `cargo login --registry <registry-name>`, or set `CARGO_REGISTRIES_<registry-name>_TOKEN` (registry name in upper case, `-` as `_`). The name is the one in `[registries.<registry-name>]`, and the same as after `--registry`. A private repository needs the token for reading too. |
 | `authenticated registries require a credential-provider to be configured` | Add `[registry] global-credential-providers = ["cargo:token"]` to the configuration. |
-| `failed to get successful HTTP response` or `failed to publish to registry` with `got 401` | The token is wrong, expired, revoked or rotated, belongs to another repository, or is **Read Only** and you publish or yank. The password of a user account is not accepted as a token. |
+| `failed to get successful HTTP response` or `failed to publish to registry` with `got 401` | The token is wrong, expired, revoked or rotated, belongs to another repository, or is **Read Only** (a personal access token without `repo:write`) and you publish or yank. The password of a user account is not accepted as a token. |
 | `sparse registry url must end in a slash` | The index address in the configuration has no closing `/`. |
 | `no matching package named` and `location searched: crates.io index` | The dependency has no `registry = "<registry-name>"`, so Cargo asked crates.io. |
 | `crate <crate-name>@<version> already exists on <registry-name> index` | The version was published before. Publish a new version. |
+| `403`, `versionPolicyViolated`: `The version does not follow the version policy of this repository.` | The **Version Policy** of the repository does not allow this version name, see [Version Policy](../../repositories/configuring-repository-settings/#version-policy). |
 | `version <version> is yanked` | The version was yanked and Cargo may not pick it for a new resolution, see [Yanking and Un-yanking Crates](../yanking-and-un-yanking-crates/). |
 | A new version is not found right after publishing, or the index seems stale | Cargo caches the index. Delete the cache of the registry, see [Installing a Cargo Crate from Registry](../installing-a-cargo-crate/), and try again. |
 | `413` while publishing | The `.crate` file is larger than the limit, see [Limits](#limits). |

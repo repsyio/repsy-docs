@@ -67,7 +67,7 @@ jobs:
       - run: go test ./...
 ```
 
-`GONOSUMDB` names the module paths of your modules, see [Skip the Checksum Database for Your Modules](../using-go-modules-from-repsy/#skip-the-checksum-database-for-your-modules). With `,off` the job only finds modules that are in the repository. For a project that also uses public modules, use a `GOPROXY` with a fallback, see [Using Your Modules Next to Public Ones](../using-go-modules-from-repsy/#using-your-modules-next-to-public-ones).
+`GONOSUMDB` names the module paths of your modules, see [Skip the Checksum Database for Your Modules](../using-go-modules-from-repsy/#skip-the-checksum-database-for-your-modules). With `,off` the job only finds modules that are in the repository or in its upstreams. For a project that also uses public modules, use a `GOPROXY` with a fallback, see [Using Your Modules Next to Public Ones](../using-go-modules-from-repsy/#using-your-modules-next-to-public-ones).
 
 The same in GitLab CI. Add `REPSY_DEPLOY_TOKEN` under **Settings > CI/CD > Variables** and mask it:
 
@@ -141,7 +141,7 @@ jobs:
 | `refusing to pass credentials to insecure URL` | The `GOPROXY` address is `http://`. Use `https://`. |
 | `x509: certificate signed by unknown authority` | The runner does not trust the certificate of the instance, see [Reach the Instance over HTTPS](#reach-the-instance-over-https). |
 | `verifying module: ...: 404 Not Found` from `sum.golang.org` | `GONOSUMDB` does not cover the module path. |
-| `module lookup disabled by GOPROXY=off` | The repository does not have the module or version, or a public module is needed and the `GOPROXY` has no fallback. |
+| `module lookup disabled by GOPROXY=off` | Neither the repository nor its upstreams have the module or version, or a public module is needed and the `GOPROXY` has no fallback. |
 | `401` when the job uploads | The token is **Read Only**, or belongs to another repository. |
 | `409`, `goModuleVersionAlreadyExists` when the job uploads | The tag was published before. |
 | `429` | Wrong credentials were sent too often from the address of the runner, see [Authenticating from CI](../../administration/authenticating-from-ci/#the-failed-login-limit). |

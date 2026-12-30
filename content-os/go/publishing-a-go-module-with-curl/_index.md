@@ -6,7 +6,7 @@ description = "Publish a Go module by building its zip archive and uploading it 
 
 This tutorial takes a small Go module to a release in your Repsy Open Source Go repository, and explains the rules Repsy applies to an upload and what each refusal looks like. It complements [Publishing a Go Module](../publishing-a-go-module/), which shows the same upload in short.
 
-Go has no publish command. A Go repository is a module proxy that you fill yourself: you build the zip archive of a version of your module, and you upload it with one `PUT` request. Repsy reads the `go.mod` out of the zip, stores the zip, the `go.mod` and a small `.info` file, and serves them to the `go` command afterwards.
+Go has no publish command. A Go repository is a module proxy, and you publish your own modules to it by hand: you build the zip archive of a version of your module, and you upload it with one `PUT` request. Repsy reads the `go.mod` out of the zip, stores the zip, the `go.mod` and a small `.info` file, and serves them to the `go` command afterwards.
 
 ### Prerequisites
 
@@ -163,7 +163,7 @@ curl -u <username>:<password-or-token> "$BASE/${VERSION}.info"
 curl -u <username>:<password-or-token> "$BASE/${VERSION}.mod"
 ```
 
-The first call prints one version per line, sorted by version number. The second prints `{"Version":"v1.0.0","Time":"..."}`. The `Time` is the moment of the upload, not the time of a commit. The third prints the `go.mod` of the version, the one Repsy read out of your zip. The `.zip` file is served too. The answers of `.info` and `.mod` for a version that does not exist are `404`, and the list of a module that does not exist is `200` with an empty body.
+The first call prints one version per line, sorted by version number. The second prints `{"Version":"v1.0.0","Time":"..."}`. The `Time` is the moment of the upload, not the time of a commit. The third prints the `go.mod` of the version, the one Repsy read out of your zip. The `.zip` file is served too. The answers of `.info` and `.mod` for a version that does not exist, and the list of a module that does not exist, are `404`. The list leaves out pseudo-versions.
 
 `curl -I` (a `HEAD` request) is answered like the `GET` of the same address, without the body: the same status and headers, with the `Content-Length` of an existing file, and the same credential rules. A `HEAD` does not count as a download.
 
@@ -237,6 +237,7 @@ Repsy sends the identifier of the error and a message in a JSON body, which `cur
 | `429` | Wrong credentials were sent too often from your address. See [Authenticating from CI](../../administration/authenticating-from-ci/#the-failed-login-limit). |
 | `400`, `sha256Mismatch` | The `Content-Sha256` header is not the digest of the file that was sent. Calculate it from the file you send, and send the file with `-T`. |
 | `400`, `goModNotFoundInZip` | The zip has no `<module-path>@<version>/go.mod`: the prefix, the module path, its capital letters or the version differ from the address, or the body is not a zip file at all (for example, after `-d` or `-F`). Check with `unzip -l`. |
+| `400`, `goModuleZipEmpty`: `The request body is empty: a module zip must have at least one byte.` | The upload had no body. Check the file name in the `curl` command. |
 | `400`, `goModFileEmpty` or `goModMissingModuleDirective` | The `go.mod` in the zip is empty or has no `module` line. |
 | `400`, `goModInvalidModulePath` | The first element of the module path has no dot. |
 | `400`, `goModModulePathMismatch`: `The go.mod module directive does not match the module path in the URL.` | The `module` line of the `go.mod` names another module than the address. |
@@ -246,8 +247,9 @@ Repsy sends the identifier of the error and a message in a JSON body, which `cur
 | `400`, `moduleZipTooLarge`: `The module zip inflates to more than 500 MiB.` | The files in the zip unpack to more than 500 MiB in total. |
 | `400`, `moduleZipTooManyFiles`: `The module zip has more than 100000 files.` | The zip has too many files. |
 | `400`, `moduleZipEntryNameInvalid`: `A module zip entry name contains a newline.` | A file name in the zip has a line break in it. |
+| `403`, `versionPolicyViolated`: `The version does not follow the version policy of this repository.` | The **Version Policy** of the repository does not allow this version name, see [Version Policy](../../repositories/configuring-repository-settings/#version-policy). |
 | `409`, `goModuleVersionAlreadyExists` | The version exists already, see [Versions Cannot Be Overwritten](#versions-cannot-be-overwritten). |
-| `409`, `goModuleBusy`: `The module was deleted while it was being published. Please retry.` | An administrator deleted the module at the very moment of your upload. Upload again. |
+| `409`, `goModuleBusy`: `The module was deleted while it was being published. Please retry.` | The module was deleted at the very moment of your upload. Upload again. |
 | `413`, `payloadTooLarge`: `The uploaded content is too large.` | The zip is larger than `GO_MAX_MODULE_ZIP_SIZE`. |
 
 The next step is to [install the module with the go command](../using-go-modules-from-repsy/).

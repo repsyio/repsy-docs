@@ -7,13 +7,13 @@ description = "Manage repositories day to day: change their settings, browse the
 
 # Repositories
 
-This section is about the day-to-day work with the repositories of a Repsy Open Source instance, once they exist: how an
-administrator changes their settings, and how everybody browses what they contain and how an administrator deletes it.
+This section is about the day-to-day work with the repositories of a Repsy Open Source instance, once they exist: how you
+change their settings, and how you browse what they contain and delete it.
 To create a repository, see [Creating Your First Repository](../getting-started/creating-your-first-repository/).
 
 - [Configuring Repository Settings](configuring-repository-settings/) explains every section of the settings page of a
-  repository: visibility, package override, version allowance, signing, renaming, the Docker cleanup actions and deleting
-  the repository.
+  repository: visibility, package override, version policy, version allowance, signing, proxies, renaming, the Docker
+  cleanup actions and deleting the repository.
 - [Browsing and Deleting Packages](browsing-and-deleting-packages/) shows the package pages of the web UI, and what
   deleting a package, a version, an image or a tag removes.
 - [Reviewing Scan Results](reviewing-scan-results/) explains the vulnerability badges, findings and scan history of the

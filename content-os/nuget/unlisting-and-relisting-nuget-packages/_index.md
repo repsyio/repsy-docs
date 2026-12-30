@@ -26,7 +26,7 @@ warn : Deleting Example.Library 1.1.0 from the '{{% repo-url %}}/<repo-name>/v3/
 Example.Library 1.1.0 was deleted successfully.
 ```
 
-The client says "deleted", but Repsy only unlists the version: nothing is removed. `--non-interactive` skips the confirmation prompt. The credentials work as they do for `dotnet nuget push`: a deploy token as `--api-key`, or the credentials in your `NuGet.Config` when you leave `--api-key` out. Without a client, unlisting is a `DELETE` request for the version, and Repsy answers `204`:
+The client says "deleted", but Repsy only unlists the version: nothing is removed. `--non-interactive` skips the confirmation prompt. The credentials work as they do for `dotnet nuget push`: a deploy token or a personal access token as `--api-key`, or the credentials in your `NuGet.Config` when you leave `--api-key` out. Without a client, unlisting is a `DELETE` request for the version, and Repsy answers `204`:
 
 ```bash
 curl -X DELETE -H "X-NuGet-ApiKey: <deploy-token>" {{% repo-url %}}/<repo-name>/v3/package/example.library/1.1.0
@@ -69,7 +69,7 @@ The address has the id of the package in lower case and the version in its norma
 | Goal | Use | Effect |
 | --- | --- | --- |
 | Steer new projects away from a version, and keep old ones working | Unlisting | The version stays and can be restored by its exact version. It comes back with a relist. |
-| Remove a version for good | Delete the version in the web UI, see [Browsing and Deleting Packages](../../repositories/browsing-and-deleting-packages/). You need the `ADMIN` role. | The version is gone for every client. Deleting the last version of a package removes the package. |
+| Remove a version for good | Delete the version in the web UI, see [Browsing and Deleting Packages](../../repositories/browsing-and-deleting-packages/). You need the `ADMIN` role, or a team with the `MANAGE` permission on the repository. | The version is gone for every client. Deleting the last version of a package removes the package. |
 | Stop a kind of version from being pushed | The **Version Allowance** setting of the repository, see [Configuring Repository Settings](../../repositories/configuring-repository-settings/#version-allowance): **all packages**, only **pre-release** versions or only **stable** versions | Applies to pushes from then on. Versions that are already in the repository stay, listed or not, and can still be restored. |
 
 **Version Allowance** looks at the kind of version only, not at whether it is listed. A pre-release version is one with a hyphen in its version, such as `1.0.0-rc.1`. See [Rules Repsy Applies to a Push](../publishing-and-restoring-nuget-packages-with-the-dotnet-cli/#rules-repsy-applies-to-a-push).
@@ -78,6 +78,6 @@ The address has the id of the package in lower case and the version in its norma
 
 | What you see | Cause |
 | --- | --- |
-| `error: Response status code does not indicate success: 401.` | The credentials are missing or wrong, the token is read-only, or an account password was passed as `--api-key`. Use a Read/Write deploy token as the API key, or put your credentials into `NuGet.Config`. |
+| `error: Response status code does not indicate success: 401.` | The credentials are missing or wrong, the token is read-only, or an account password was passed as `--api-key`. Use a Read/Write deploy token or a personal access token with `repo:write` as the API key, or put your credentials into `NuGet.Config`. |
 | `error: Response status code does not indicate success: 404.` | The package or the version does not exist in this repository. Check the id and the version. |
 | A restored project still gets the version | The version is unlisted, not removed. See [What Clients See](#what-clients-see). |

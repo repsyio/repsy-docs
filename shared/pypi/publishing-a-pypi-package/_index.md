@@ -19,16 +19,16 @@ that is used to upload packages to Python package index (PyPI), which is require
 Let's create a simple Python project called 'example-package'. First, open up your terminal/command prompt and create a base directory to hold your project files by typing the following command:
 
 ````bash
-mkdir example_project
+mkdir example_project && cd example_project
 ````
 
 Then create project files and directories as follows:
 
 ````bash
-mkdir example_package && cd example_package && touch __init__.py
+mkdir example_package && touch example_package/__init__.py
 ````
 
-Lastly, open up the file of  `__init__.py` and add following lines in it:
+Lastly, open `example_package/__init__.py` and add following lines in it:
 
 ````python
 def print_hello_world():

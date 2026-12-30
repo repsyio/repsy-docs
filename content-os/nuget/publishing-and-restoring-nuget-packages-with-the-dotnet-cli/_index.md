@@ -111,10 +111,10 @@ How the push authenticates depends on where the credentials are:
 
 | You have | Use | What happens |
 | --- | --- | --- |
-| A deploy token, and no credentials in a configuration file | `--api-key <deploy-token>` | Repsy authenticates the first request with the API key. |
+| A deploy token or a personal access token, and no credentials in a configuration file | `--api-key <token>` | Repsy authenticates the first request with the API key. |
 | Credentials in `NuGet.Config`, for a user account or a deploy token | `--api-key any`, or no `--api-key` at all | The client sends the request, Repsy answers `401` with a Basic challenge, and the client repeats it with the credentials from `NuGet.Config`. Without `--api-key`, `dotnet` prints a warning that no API key was provided and pushes anyway. |
 
-The API key has to be a deploy token. Repsy answers `401` when it is an account password, so use the `NuGet.Config` credentials for a user account. Instead of `--api-key`, the client also reads the `NUGET_API_KEY` environment variable.
+The API key has to be a deploy token or a [personal access token](../../getting-started/personal-access-tokens/) with `repo:write`. Repsy answers `401` when it is an account password, so use the `NuGet.Config` credentials for a user account. Instead of `--api-key`, the client also reads the `NUGET_API_KEY` environment variable.
 
 You can name the repository by its address instead of by the name of the source, `--source {{% repo-url %}}/<repo-name>/v3/index.json`. `dotnet` then uses the credentials of the source in your configuration that has the same address.
 
@@ -162,7 +162,7 @@ Leave out `--source` here. `dotnet` looks the package up in every source of your
 
 ### Using Repsy Next to nuget.org
 
-Repsy Open Source does not proxy or mirror nuget.org, so a repository only holds what you pushed. A project that needs both keeps both sources. Without a mapping, NuGet considers every source for every package. Package source mapping makes the choice explicit: it says which source a package id may come from.
+A repository without an [upstream](../../repositories/configuring-repository-settings/#proxies) only holds what you pushed. A project that also needs nuget.org keeps both sources, or uses a repository that has nuget.org as an upstream. Without a mapping, NuGet considers every source for every package. Package source mapping makes the choice explicit: it says which source a package id may come from.
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -204,7 +204,7 @@ The client does not use the address you configured for the rest of its requests.
 A refused push changes nothing in the repository: nothing is stored and no version appears. `dotnet` prints only the HTTP status, for example `error: Response status code does not indicate success: 409.`. The body of the response carries Repsy's message as `{"errors":[{"message":"..."}]}`; the messages are in the list below. A push has to pass these checks:
 
 1. **Credentials.** A user account can push to every repository of the instance. A deploy token can push to its own repository when its access type is **Read/Write**. A **Read Only** token, a wrong or expired token, a token of another repository, an account password used as the API key and missing credentials are all refused with `401`. Nobody can push anonymously, not even to a public repository.
-2. **The package.** The request has to be a multipart upload, as `dotnet nuget push` sends it, of a `.nupkg` file with a `.nuspec` at its root. Otherwise Repsy answers `400`: `Content-Type must be multipart/form-data`, or `The uploaded file is not a valid NuGet package (.nuspec not found).`, or `The .nuspec in the package is not well-formed XML.`
+2. **The package.** The request has to be a multipart upload, as `dotnet nuget push` sends it, of a `.nupkg` file with a `.nuspec` at its root. Otherwise Repsy answers `400`: `Content-Type must be multipart/form-data`, or `The uploaded file is not a valid NuGet package (.nuspec not found).`, or `The .nuspec in the package is not well-formed XML.` A symbol package is refused with `This is a NuGet symbol package (.snupkg); Repsy does not accept symbol packages.`
 3. **The package id.** It starts with a letter or a digit, has at most 100 characters and only letters, digits, `.`, `_` and `-`. Otherwise: `400`, `Invalid NuGet package id.`
 4. **The version.** It has up to four numeric parts, optionally a pre-release label after a hyphen and build metadata after a `+`, and at most 64 characters, for example `1.2.3`, `1.2.3.4`, `1.2.3-beta.1`, `1.2.3+build5`. Otherwise: `400`, `Invalid NuGet version format.` or `NuGet version is longer than 64 characters.`
 5. **Version Allowance.** The **Version Allowance** setting of the repository can restrict it to pre-release versions or to stable versions. A version with a hyphen in it, such as `1.0.0-rc.1`, is a pre-release version, and every other version is stable. A refused version is answered with `422`: `Pre-release packages are not allowed in this repository.` or `Release packages are not allowed in this repository.` This check comes before the next one, so pushing a version that exists again to a repository that does not take its kind is `422`, never `409`.
@@ -240,16 +240,17 @@ Publish a new version instead of replacing an old one whenever you can. A client
 
 | What you see | Cause |
 | --- | --- |
-| Push: `error: Response status code does not indicate success: 401.` | The credentials are missing or wrong, or the deploy token is read-only, expired, revoked or belongs to another repository, or an account password was passed as `--api-key`. Use a Read/Write deploy token as the API key, or put the credentials into `NuGet.Config` and see [the table above](#push-the-package). |
+| Push: `error: Response status code does not indicate success: 401.` | The credentials are missing or wrong, or the deploy token is read-only, expired, revoked or belongs to another repository, or an account password was passed as `--api-key`. Use a Read/Write deploy token or a personal access token with `repo:write` as the API key, or put the credentials into `NuGet.Config` and see [the table above](#push-the-package). |
 | Push: `error: You are running the 'push' operation with an 'HTTP' source: ...` | The source is plain HTTP and not allowed. See [HTTP and HTTPS](#http-and-https). |
 | Push: `error: The specified source 'repsy' is invalid. Provide a valid source.` | `dotnet` finds no source of that name in the configuration that applies to the current directory. Run the command in the directory of the `nuget.config`, or pass the address of the service index as `--source`. |
 | Push: `error: Response status code does not indicate success: 409.` | The version exists and **Package Override** is **Deny**. Push a new version, add `--skip-duplicate`, or ask an administrator to allow overriding. |
+| Push: `error: Response status code does not indicate success: 403.` | The **Version Policy** of the repository does not allow this version name, see [Version Policy](../../repositories/configuring-repository-settings/#version-policy). |
 | Push: `error: Response status code does not indicate success: 422.` | The **Version Allowance** of the repository does not take this kind of version. See [Rules Repsy Applies to a Push](#rules-repsy-applies-to-a-push). |
 | Push: `error: Response status code does not indicate success: 400.` | The package, its id or its version is not valid, see [Rules Repsy Applies to a Push](#rules-repsy-applies-to-a-push). Repsy's message is in the body of the response, which `curl` shows. |
 | Restore: `NU1301: Failed to retrieve information about '<package-id>' from remote source '...'` followed by `Response status code does not indicate success: 401.` | The repository is private and `dotnet` sent no credentials or wrong ones. Check the name of the credentials element against the `key` of the source, and the password or token. |
 | Restore: `NU1301: The local source '.../repsy' doesn't exist.` | `--source` was given the name of a source. Leave `--source` out or pass the address. |
 | Restore: `NU1302` or `NU1803` | The source is plain HTTP, see [HTTP and HTTPS](#http-and-https). |
-| Restore: `NU1101: Unable to find package <package-id>. No packages exist with this id in source(s): repsy` | The repository has no package with that id: the id is wrong, the package is in another repository, or the source is not the one you meant. |
+| Restore: `NU1101: Unable to find package <package-id>. No packages exist with this id in source(s): repsy` | Neither the repository nor its upstreams have a package with that id: the id is wrong, the package is in another repository, or the source is not the one you meant. |
 | Restore: `NU1102: Unable to find package <package-id> with version (>= 9.9.9)` | The package exists, but not that version. The message names the nearest version. |
 | Restore does not see a package you just pushed | NuGet caches package data locally. Clear the cache with `dotnet nuget locals all --clear`. |
 

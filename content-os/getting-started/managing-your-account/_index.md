@@ -30,10 +30,9 @@ When the password is changed:
 - You stay signed in on the browser tab where you changed it.
 - Every other session of your account ends, and those browsers have to sign in again.
 - Package manager clients and CI jobs that use your username and password stop working until you give them the new
-  password. Deploy tokens are not affected.
+  password. Deploy tokens and personal access tokens are not affected.
 - Every session your package manager holds ends too (a Docker login, an npm login token, a Cargo token). The next
-  request that uses one answers `401` with `sessionExpired`. Log in again with the new password. Deploy tokens are not
-  affected.
+  request that uses one answers `401` with `sessionExpired`. Log in again with the new password.
 
 If you have forgotten your password and cannot sign in, ask an administrator to reset it on the **Users** page, see
 [Managing Users](../../administration/managing-users/#reset-a-users-password). Repsy

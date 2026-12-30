@@ -22,7 +22,7 @@ Put this into `~/.npmrc`, or into the `.npmrc` of the project:
 //{{% repo-url scheme="false" %}}/<repo-name>/:_authToken=<deploy-token>
 ```
 
-`@foo:registry` sends the scope `@foo` to Repsy. To use the registry for every package, set `registry=` instead, but keep in mind that Repsy does not proxy npmjs.org. Since pnpm 11, `.npmrc` is only read for the registry and the credentials; the other settings of pnpm go into `pnpm-workspace.yaml` or into `PNPM_CONFIG_*` environment variables. In CI, put `${NPM_TOKEN}` in place of the token, see [Authenticating with npm](../authenticating-with-npm/#use-repsy-in-ci).
+`@foo:registry` sends the scope `@foo` to Repsy. To use the registry for every package, set `registry=` instead, but keep in mind that the repository then needs npmjs.org as an upstream under [**Proxies**](../../repositories/configuring-repository-settings/#proxies) for the packages it does not hold. Since pnpm 11, `.npmrc` is only read for the registry and the credentials; the other settings of pnpm go into `pnpm-workspace.yaml` or into `PNPM_CONFIG_*` environment variables. In CI, put `${NPM_TOKEN}` in place of the token, see [Authenticating with npm](../authenticating-with-npm/#use-repsy-in-ci).
 
 ## Install
 
@@ -51,7 +51,7 @@ In a workspace, `pnpm -r publish` publishes every package that Repsy does not ha
 | --- | --- |
 | `pnpm dist-tag ls`, `add` and `rm` | Manage dist-tags, see [Managing npm Packages](../managing-npm-packages/#dist-tags). |
 | `pnpm deprecate` and `pnpm undeprecate` | Set and clear the deprecation of a version. pnpm resolves a version range to the newest version that is not deprecated, and an install prints `deprecated <package-name>@<version>` without the message. |
-| `pnpm unpublish <package-name>@<version>` | Remove a version. It needs the `ADMIN` role, and a deploy token is refused, see [Unpublishing a Version](../managing-npm-packages/#unpublishing-a-version). |
+| `pnpm unpublish <package-name>@<version>` | Remove a version. It needs the `ADMIN` role, or membership in a [team](../../administration/managing-teams/) with the `MANAGE` permission on the repository, and a deploy token is refused, see [Unpublishing a Version](../managing-npm-packages/#unpublishing-a-version). |
 | `pnpm view`, `pnpm search`, `pnpm ping` and `pnpm whoami` | Read from the registry. |
 | `pnpm audit` | Audit the dependencies, see [Managing npm Packages](../managing-npm-packages/#auditing-an-installation). It needs a `pnpm-lock.yaml`. |
 | `pnpm logout` | Revoke a login token. For a deploy token Repsy answers `403 Forbidden` and pnpm fails with `ERR_PNPM_LOGOUT_FAILED`, because you revoke a deploy token in the web UI. |

@@ -25,7 +25,7 @@ Put this into `~/.npmrc`, or into the `.npmrc` of the project:
 always-auth=true
 ```
 
-- `@foo:registry` sends the scope `@foo` to Repsy. To use the registry for every package, set `registry=` instead, but keep in mind that Repsy does not proxy npmjs.org.
+- `@foo:registry` sends the scope `@foo` to Repsy. To use the registry for every package, set `registry=` instead, but keep in mind that the repository then needs npmjs.org as an upstream under [**Proxies**](../../repositories/configuring-repository-settings/#proxies) for the packages it does not hold.
 - Yarn classic matches the key of the token against the exact address of the registry. The key has to name the repository (`//<your-repsy-host>/<repo-name>/`). A key that names only the host, or another repository, sends no credential.
 - `always-auth=true` makes Yarn send the credential when it asks a private registry for an **unscoped** package. Without it Yarn sends none, the private registry answers `401 Unauthorized`, and Yarn reports it as `Couldn't find package "<package-name>" on the "npm" registry`, the same message as for a package that does not exist. A scoped package works without it. Add it whenever you use a private registry as the main registry.
 - A `.yarnrc` file is not needed. Do not use `--no-default-rc`: it makes Yarn ignore `.npmrc`, credentials included.

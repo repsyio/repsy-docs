@@ -1,7 +1,7 @@
 +++
 title = "Configuring Repository Settings"
 weight = 176
-description = "Go through every section of the repository settings page: visibility, deploy tokens, version allowance, storage and deleting a repository."
+description = "Go through every section of the repository settings page: visibility, version policy, proxies, deploy tokens and deleting a repository."
 +++
 
 # Configuring Repository Settings
@@ -17,7 +17,8 @@ and is sent back to the repository list when they open the address of a settings
 
 To open the settings of a repository, use either of these:
 
-- On the **Repositories** page, open the menu (⋮) of the repository's row and click **Settings**.
+- On the **Repositories** page, open the menu (⋮) of the repository's row and click **Settings**. Only administrators
+  have this menu.
 - In a repository, click **Settings** next to **Configure**.
 
 The address of the page is `/<repo-name>/settings`.
@@ -25,10 +26,11 @@ The address of the page is `/<repo-name>/settings`.
 ## Which Settings Apply Immediately
 
 Most sections apply the moment you use them, and a message confirms the change. There is no
-**Save** button for **Visibility**, **Package Override**, **Vulnerability Scanning**, **Version Allowance** and the two
-switches of **PGP Signature Key Stores**: flipping the switch or choosing another option saves it. The exceptions are the
-**Description**, which has **Save** and **Reset** buttons, and **Rename**, **Delete Repository** and the Docker cleanup
-actions, which ask for a confirmation first.
+**Save** button for **Visibility**, **Package Override**, **Version Policy**, **Vulnerability Scanning**, **SBOM**,
+**Version Allowance**, **Pull by Digest Only** and the switches of **PGP Signature Key Stores** and **Proxies**: flipping
+the switch or choosing another option saves it. The exceptions are the **Description**, the advanced settings of an
+upstream and the rules of a retention or cleanup policy, which have a save button, and **Rename**, **Delete Repository**,
+**Clear Cache** and the Docker cleanup actions, which ask for a confirmation first.
 
 {{< figure src="os/repositories/repository-settings/settings-overview.png" alt="The repository settings page showing the visibility and package override options." caption="The top of the settings page of a Maven repository: **Visibility**, **Package Override** and **Version Allowance**." >}}
 
@@ -39,7 +41,7 @@ The **Visibility** switch makes the repository **Public** or **Private**.
 | Setting | What clients see |
 | --- | --- |
 | **Public** | Anyone who can reach the package port can download from the repository, without credentials. |
-| **Private** (the default of a new repository) | Every request needs credentials: the user name and password of a user account, or a deploy token. Without them the repository answers `401`. |
+| **Private** (the default of a new repository) | Every request needs credentials: the user name and password of a user account, a personal access token, or a deploy token. Without them the repository answers `401`. |
 
 - Publishing needs credentials in both cases. A public repository is never open for anonymous uploads.
 - The change is immediate. Switching a repository to **Private** stops every client that reads it without credentials, for
@@ -61,7 +63,7 @@ What counts as "the same" depends on the package format:
 
 | Format | What an upload of the same thing is |
 | --- | --- |
-| Maven | A file of a release version that is already stored. A SNAPSHOT deploy is never an override: Maven and Gradle write new timestamped files with every deploy, and sbt and Apache Ivy replace the literal `-SNAPSHOT` files. See [Maven Upload Rules](../../maven/maven-upload-rules/#package-override). |
+| Maven | A file of a release version that is already stored. A SNAPSHOT deploy is never an override: Maven, Gradle and sbt 2 write new timestamped files with every deploy, and sbt 1 and Apache Ivy replace the literal `-SNAPSHOT` files. See [Maven Upload Rules](../../maven/maven-upload-rules/#package-override). |
 | npm | A version of a package that already exists. |
 | PyPI | A file with a name that already exists. See [Publishing a Python Package with Twine](../../pypi/publishing-a-python-package-with-twine/#uploading-a-version-again). |
 | NuGet | A version of a package that already exists. With **Allow**, the new package replaces the stored one. |
@@ -79,6 +81,27 @@ sets it is answered as usual (`200`) and changes nothing.
 Turning **Deny** on does not change what is already stored. Deleting a version removes it, and after that you can publish
 the same version again, also with **Deny**.
 
+## Version Policy
+
+**Version Policy** restricts the names of new versions. It exists for every package format. Existing versions are never
+checked.
+
+| Choice | What can be uploaded |
+| --- | --- |
+| **Any** (the default) | Any version name. |
+| **SemVer** | [Semantic Versioning](https://semver.org) versions, such as `1.2.3` or `2.0.0-rc.1`. `1.0` and `v1.2.3` are refused. |
+| **CalVer** | Versions in the [CalVer](https://calver.org) format that you enter, such as `YYYY.0M.MICRO`. |
+| **Regex** | Versions that the regular expression you enter matches in full. It uses the RE2 syntax and has up to 255 characters. |
+
+**Any** and **SemVer** apply at once. A format or an expression is saved when you press Enter or leave the field.
+
+- A refused upload is answered with `403` and `versionPolicyViolated`: `The version does not follow the version policy of
+  this repository.`
+- Only new versions are checked. A new upload of an existing version, a yank and content from an [upstream](#proxies) are not.
+- A Go version is judged without its leading `v`.
+- In a Docker repository the tag is the version. You can list up to 20 tags, such as `latest`, that the policy never
+  checks. A push by digest is not checked either.
+
 ## Vulnerability Scanning
 
 This section only appears when the instance has a scanner service that supports the package format of the repository.
@@ -91,6 +114,12 @@ labelled **On** and **Off**. Only **Package Override** is labelled **Allow** and
 A scan covers what a package contains, not the dependencies it declares, see [What a Scan Covers](../../installation/configuration-reference/#what-a-scan-covers).
 [Setting Up Vulnerability Scanning](../../administration/setting-up-vulnerability-scanning/) shows how to run the scanner
 service, and [Reviewing Scan Results](../reviewing-scan-results/) how to read the results and start a scan by hand.
+
+## SBOM
+
+The **SBOM** switch decides whether the repository keeps the software bills of materials of its versions, the ones shipped
+with a package and the ones that scans produce. It is **On** by default, and it is shown only for the formats that have
+SBOMs. See [Software Bill of Materials](../../getting-started/software-bill-of-materials/#turning-sboms-off).
 
 ## Version Allowance
 
@@ -126,9 +155,55 @@ Both switches save at once. For what Repsy checks, how to register a public key 
 
 {{< figure src="os/repositories/repository-settings/settings-maven-signing.png" alt="The PGP signature key store settings of a Maven repository." caption="The two switches and the key server list of a Maven repository." >}}
 
+## Proxies
+
+With **Proxies**, a repository also serves packages of other registries, its *upstreams*, such as Maven Central, npmjs.org
+or Docker Hub. It exists for every package format and is **Disabled** by default.
+
+1. Switch the section to **Enabled**.
+2. Enter the URL of the upstream and click the **+** button. The field shows the usual address for the format.
+3. Drag the upstreams into the order in which Repsy asks them. The first one is asked first.
+4. Optionally switch **Cache** to **Enabled**, so that Repsy keeps the files it read from the upstreams.
+
+| Format | Usual upstream |
+| --- | --- |
+| Maven | `https://repo.maven.apache.org/maven2` |
+| npm | `https://registry.npmjs.org` |
+| PyPI | `https://pypi.org` |
+| Docker | `https://registry-1.docker.io` |
+| Cargo | `https://index.crates.io` |
+| Go | `https://proxy.golang.org` |
+| Helm | A repository with an `index.yaml`, for example `https://prometheus-community.github.io/helm-charts` |
+| NuGet | `https://api.nuget.org/v3/index.json` |
+| Ruby | `https://rubygems.org` |
+
+Repsy looks in the repository first, then in the cache, then in the active upstreams. What you published is never replaced
+by an upstream. When an upstream cannot be reached and the cache has no copy, the client gets `502`, not `404`.
+
+- **Lists and search.** The lists of the web UI and the search of the package clients show only what was published to the
+  repository.
+- **npm.** `npm search` and `npm audit` never ask an upstream.
+- **Helm.** Upstreams work for the classic protocol only. The OCI address of the repository never asks one.
+
+Each upstream has a button that switches it on or off, a delete button, and advanced settings: **Private Proxy** with
+**Username** and **Password**, **Connection Timeout** (1000 to 60000 ms, 25000 by default) and **Disable SSL Validation**.
+Click **Save** to store them.
+
+With **Cache** on, the section shows the **Storage** and the number of **Files** of the cache, and **Clear Cache** empties
+it. A Maven repository also has **Browse Cache**. The cache is not part of the disk usage of the repository. Disabling the
+proxy disables the cache too.
+
+These environment variables apply to every repository of the instance:
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `PROXY_ENCRYPT_KEY` | empty | Encrypts the passwords of private upstreams: base64 of at least 16 random bytes, for example from `openssl rand -base64 32`. Without it, an upstream with a password is refused with `proxyEncryptKeyNotConfigured`. |
+| `PROXY_ALLOWED_HOSTS` | empty | The hosts, separated by commas, that an upstream may have on a private or loopback address. Any other private address is refused with `outboundUrlNotAllowed`. |
+| `PROXY_METADATA_TTL` | `PT15M` | How long cached metadata, such as a `maven-metadata.xml`, a version list or a Docker tag, is served before the upstream is asked again. |
+
 ## Deploy Tokens
 
-Here an administrator creates, rotates and revokes the deploy tokens of the repository. It exists for every package format.
+Here you create, rotate and revoke the deploy tokens of the repository. It exists for every package format.
 A deploy token belongs to one repository. It is deleted with the repository. A token expires after 365 days at most. See
 [Creating a Deploy Token](../../getting-started/creating-a-deploy-token/).
 
@@ -141,6 +216,11 @@ Shows the disk space that the repository uses. It exists for every package forma
 Lists every user of the instance with their permission on the repository and its source: **Direct (user)** or
 **Direct (admin)** when it comes from the user's role, or **Team** with a link to the team whose `MANAGE` permission
 lets a `USER` manage the repository. See [Managing Teams](../../administration/managing-teams/#who-can-use-a-repository).
+
+## Audit Log
+
+Shows every change to this repository, under any of its names, with filters and an export. See
+[Audit Log](../../getting-started/audit-log/).
 
 ## Repository Info
 
@@ -177,6 +257,12 @@ of your clients and build tools. This applies to every package format: change wh
 
 The description is free text of up to 500 characters, and the counter under the field shows how many you have used. Click
 **Save** to store it, or **Reset** to throw away an edit. Saving needs no confirmation.
+
+## Pull by Digest Only
+
+This section exists for Docker repositories only, and it is **Off** by default. When it is **On**, a pull by tag is refused
+with `403` and `This repository serves images by digest only: pull image@sha256:... instead of a tag.` Pushing by tag still
+works.
 
 ## Retention Policy
 
@@ -228,6 +314,7 @@ The last section deletes the repository, after a confirmation. It exists for eve
 | NuGet | Yes | Yes: all packages, pre-release or stable | No | Yes | No |
 | Ruby | Yes | No | No | Yes | No |
 
-Every format has **Visibility**, **Deploy Tokens**, **Repository Storage**, **Repository Info** and **Delete Repository**.
+Every format has **Visibility**, **Version Policy**, **Proxies**, **Deploy Tokens**, **Repository Storage**, **Users**,
+**Audit log**, **Repository Info** and **Delete Repository**. Only Docker repositories have **Pull by Digest Only**.
 **Vulnerability Scanning** appears for the formats that the instance's scanner service supports, and only when there is
 one.

@@ -24,6 +24,7 @@ What this means for your tags:
 - **Pushing a tag again moves the pointer.** When the repository allows overriding (**Package Override** is **Allow**, the default), pushing an existing tag with a different image moves the tag to the new manifest. The old manifest stays stored and can still be pulled by its digest. Pushing the manifest that a tag already points at changes nothing. When **Package Override** is **Deny**, Repsy refuses to move an existing tag with `403`.
 - **A second tag is another pointer.** Tagging an existing image with another name adds a tag and stores no data twice. Deleting one of the tags does not affect the other.
 - **A digest is stable.** `docker pull <your-repsy-host>/<repo-name>/<image-name>@<digest>` returns exactly the image you tested, whatever happens to the tags afterwards, as long as nobody deletes that manifest.
+- **A repository can require digests.** With [**Pull by Digest Only**](../../repositories/configuring-repository-settings/#pull-by-digest-only) switched on, Repsy refuses every pull by tag with `403`. Pushing and listing tags work as before.
 
 ### Seeing the Tags of an Image
 
@@ -56,7 +57,7 @@ An image is removed automatically when its last manifest is deleted, and pushing
 
 ### What Deleting Does
 
-Deleting needs the `ADMIN` role. Users with the `USER` role do not see the delete buttons.
+Deleting needs the `ADMIN` role, or membership in a [team](../../administration/managing-teams/) with the `MANAGE` permission on the repository. Users who do not manage the repository do not see the delete buttons.
 
 | You delete | Where | What happens |
 | --- | --- | --- |
@@ -69,7 +70,7 @@ The web UI asks for a confirmation before it deletes anything. A deleted image o
 
 ### Clean-up Actions
 
-Nothing deletes a manifest or a layer automatically. Every override and every deleted tag leaves the previous manifest, and the layers that only it used, on disk and in the usage of the repository. A push that Repsy refused after the layers were uploaded leaves those layers behind, too. Two actions in the repository settings free the space:
+Nothing deletes a manifest or a layer automatically while the [**Container Registry Cleanup Policy**](../../repositories/configuring-repository-settings/#retention-policy) of the repository is disabled, which is the default. When you enable it, Repsy removes the tags that match the policy, and the untagged manifests and layers they leave behind. Without it, every override and every deleted tag leaves the previous manifest, and the layers that only it used, on disk and in the usage of the repository. A push that Repsy refused after the layers were uploaded leaves those layers behind, too. Two actions in the repository settings free the space by hand:
 
 - **Untagged Manifests: Delete Untagged Manifests.** Deletes every manifest that no tag points at, and then the layers that no manifest uses any more. The manifest files are only kilobytes; the layers are what frees the space. The manifest files are gone, and their size is given back to the repository, before the answer comes. The layers are deleted in the background and the usage drops as they go. When it is done the web UI shows how many manifests and layers were deleted and how much space was freed. On the page of an image, the button of the same name only deletes the untagged manifests of that image, but the clean-up of unused layers still covers the whole repository.
 - **Orphan Layers: Delete Orphan Layers.** Deletes the layers that no manifest uses, for example after a refused push. It does not touch manifests, so it frees nothing that an untagged manifest still uses. Run **Delete Untagged Manifests** first: it runs this clean-up itself. Use **Delete Orphan Layers** for the layers that never belonged to a manifest.
@@ -82,7 +83,7 @@ Repsy also deletes uploads that were started and never finished, after 24 hours 
 
 ### Deleting Through the Registry API
 
-The registry API can delete a manifest, so a client that sends the standard `DELETE /v2/<repo-name>/<image-name>/manifests/<reference>` request works, for example `crane delete`, see [Using crane and Other OCI Tools](../using-crane-and-other-oci-tools/#delete-a-tag-or-a-manifest). It needs the `ADMIN` role, so use the username and password of an administrator. A deploy token is never allowed to delete, not even a Read/Write token, and an anonymous caller is refused, also for a public repository. That is the rule for every package type: what removes stored files needs the `ADMIN` role, see [Understanding Public vs Private](../../getting-started/understanding-public-vs-private/#who-can-do-what).
+The registry API can delete a manifest, so a client that sends the standard `DELETE /v2/<repo-name>/<image-name>/manifests/<reference>` request works, for example `crane delete`, see [Using crane and Other OCI Tools](../using-crane-and-other-oci-tools/#delete-a-tag-or-a-manifest). It needs the `ADMIN` role, or membership in a [team](../../administration/managing-teams/) with the `MANAGE` permission on the repository, so use an account that manages the repository. A deploy token is never allowed to delete, not even a Read/Write token, and an anonymous caller is refused, also for a public repository. That is the rule for every package type: what removes stored files is for those who manage the repository, see [Understanding Public vs Private](../../getting-started/understanding-public-vs-private/#who-can-do-what).
 
 The request has to carry the bearer token that the token endpoint hands out, as the registry clients do it. A plain `curl -X DELETE -u <admin>:<password> ...` sends Basic credentials, and Repsy answers it with `401`. The token must also have been requested with the `delete` action (or `*`) for exactly that image, for example `scope=repository:<repo-name>/<image-name>:delete`. A token that an administrator requested for `pull` or `push,pull` only cannot delete: Repsy answers `401` with the `UNAUTHORIZED` error and a `WWW-Authenticate` challenge that carries `error="insufficient_scope"` and the scope to ask for, which registry clients use to ask for a new token by themselves. A request without a token is challenged with the same scope. The Docker CLI has no command that deletes a manifest.
 

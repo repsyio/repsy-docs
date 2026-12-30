@@ -9,7 +9,7 @@ description = "Guides for hosting Cargo registries: create one, publish and inst
 
 This documentation contains a user guide and samples regarding the use of private and public Cargo registries in Repsy Open Source. A Cargo repository is a registry for Rust crates. It serves the sparse registry protocol, so `cargo` publishes, resolves, downloads, yanks and searches crates without any extra tool.
 
-The address of the registry index is the address of your instance's repository port followed by the name of the repository, prefixed with `sparse+` and ending with a slash: `sparse+{{% repo-url %}}/<repo-name>/`. There is no username in it. Cargo sends one token, which is a [deploy token](../getting-started/creating-a-deploy-token/).
+The address of the registry index is the address of your instance's repository port followed by the name of the repository, prefixed with `sparse+` and ending with a slash: `sparse+{{% repo-url %}}/<repo-name>/`. There is no username in it. Cargo sends one token: a [deploy token](../getting-started/creating-a-deploy-token/) or a [personal access token](../getting-started/personal-access-tokens/).
 
 ### Getting Started
 

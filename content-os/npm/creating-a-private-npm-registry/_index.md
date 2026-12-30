@@ -13,7 +13,7 @@ When Repsy creates the first administrator on its first start, it also creates a
 {{< steps >}}
 ### Create a repository
 
-You need the `ADMIN` role to create repositories. Other users can use every repository, but they cannot create, rename, change or delete one.
+You need the `ADMIN` role to create repositories. Other users can use every repository, but they cannot create one. They can rename, change or delete a repository only as a member of a [team](../../administration/managing-teams/) with the `MANAGE` permission on it.
 
 1. Sign in to the web UI of your instance and go to the **Repositories** page.
 2. Click **Create Repository**.
@@ -39,9 +39,10 @@ Open the repository in the web UI and click **Configure**. The dialog shows the 
 npm authenticates with one of these:
 
 - **A user account.** Use the username and the password you sign in to the web UI with, in `npm login`.
+- **A personal access token.** Use it in place of the password of your account. It reaches every repository you can reach, narrowed to the scopes you pick. See [Personal Access Tokens](../../getting-started/personal-access-tokens/).
 - **A deploy token.** Open **Settings** of the repository (the more options menu (⋮) of the repository on the **Repositories** page), go to **Deploy Tokens**, click **Create Token**, fill in the form and copy the token when Repsy shows it. It is shown only once. A token belongs to one repository and is **Read/Write** or **Read Only**. Enter it where npm asks for the password, or put it into your `.npmrc` file. Repsy checks only the token, so the username can be any value.
 
-Use a deploy token in CI jobs and whenever you give somebody access to one registry only. You need the `ADMIN` role to create deploy tokens, see [Creating a Deploy Token](../../getting-started/creating-a-deploy-token/).
+Use a deploy token in CI jobs and whenever you give somebody access to one registry only. To create deploy tokens you need the `ADMIN` role, or membership in a [team](../../administration/managing-teams/) with the `MANAGE` permission on the repository. See [Creating a Deploy Token](../../getting-started/creating-a-deploy-token/).
 {{< /steps >}}
 
 {{< figure src="os/npm/publishing-an-npm-package/configure-dialog.png" alt="The NPM Configuration dialog with the npm login command and the npm config commands that set the registry." caption="The **Configure** dialog of an npm repository with the login command and the commands that set the registry. Your instance shows its own address instead of the demo address `repsy.example.com`." >}}

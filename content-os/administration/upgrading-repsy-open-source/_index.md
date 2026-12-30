@@ -276,7 +276,7 @@ a lookup that finds nothing under the exact spelling tries the lowercase spellin
 ### Changes of the panel API
 
 The API of the web UI is in beta, and 26.10.0 changed it in ways that break scripts written for a 26.08 release. The
-current routes are in the [API reference](../../api-integration/api-reference/).
+current routes are in the [API reference](../../api/).
 
 | Before | Now |
 | --- | --- |

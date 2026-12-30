@@ -6,12 +6,12 @@
 {{ partial "favicon.html" . }}
 
 <!-- Highlight.js Github Dark Theme (before the site stylesheet, whose .hljs rules override it) -->
-<link rel="stylesheet" href="{{ "css/github-dark.min.css" | relURL }}">
+<link rel="stylesheet" href="{{ partial "static-url.html" "css/github-dark.min.css" }}">
 
-<link rel="stylesheet" href="{{ "css/theme-repsy.css" | relURL }}">
+<link rel="stylesheet" href="{{ partial "static-url.html" "css/theme-repsy.css" }}">
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-<script src="{{ "js/highlight.min.js" | relURL }}"></script>
+<script src="{{ partial "static-url.html" "js/highlight.min.js" }}"></script>
 
 <!-- Line Numbers Plugin JS -->
-<script src="{{ "js/highlightjs-line-numbers.min.js" | relURL }}"></script>
+<script src="{{ partial "static-url.html" "js/highlightjs-line-numbers.min.js" }}"></script>
